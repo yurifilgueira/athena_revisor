@@ -7,7 +7,7 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 
 ## 2026-12-01 — Leitura do commit atual com o GitService
 
-**PR:** #<a definir> · **Branch:** `feat/git-service`
+**PR:** #6 · **Branch:** `feat/git-service`
 
 ### O que mudou
 - Pacote `br.com.athena.revisor.git`:
