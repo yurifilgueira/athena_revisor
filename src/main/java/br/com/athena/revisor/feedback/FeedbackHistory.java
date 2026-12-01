@@ -58,7 +58,11 @@ public class FeedbackHistory {
                 if (Files.exists(markdown) || Files.exists(json)) {
                     continue;
                 }
-                writeNew(markdown, toMarkdown(commit, model, now, feedback));
+                try {
+                    writeNew(markdown, toMarkdown(commit, model, now, feedback));
+                } catch (FileAlreadyExistsException e) {
+                    continue; // outro processo criou o arquivo depois da checagem
+                }
                 writeNew(json, toJson(commit, model, now, feedback));
                 return List.of(markdown, json);
             }
@@ -69,11 +73,7 @@ public class FeedbackHistory {
     }
 
     private static void writeNew(Path file, String content) throws IOException {
-        try {
-            Files.writeString(file, content, StandardCharsets.UTF_8, StandardOpenOption.CREATE_NEW);
-        } catch (FileAlreadyExistsException e) {
-            throw new IOException("O arquivo " + file.getFileName() + " já existe.", e);
-        }
+        Files.writeString(file, content, StandardCharsets.UTF_8, StandardOpenOption.CREATE_NEW);
     }
 
     String toMarkdown(CommitInfo commit, String model, ZonedDateTime when, Feedback feedback) {

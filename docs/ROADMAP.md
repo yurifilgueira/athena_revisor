@@ -265,9 +265,9 @@ Os PRs 3, 5, 6 e 8 só dependem do PR 2 e podem ser feitos em qualquer ordem.
   - dois feedbacks no mesmo segundo não se sobrescrevem;
   - falha de escrita → exceção própria.
 - **Depende de:** PR 3.
-- **Decisões:**
-  - Formato do histórico: JSON, Markdown ou ambos.
-  - Guardar também a mensagem do commit e o modelo usado.
+- **Decisões (tomadas):**
+  - Formato do histórico: Markdown e JSON (decisão do autor).
+  - A mensagem do commit e o modelo usado também são guardados.
 
 ### PR 10 — `feat/review-command`
 
@@ -280,8 +280,11 @@ Os PRs 3, 5, 6 e 8 só dependem do PR 2 e podem ser feitos em qualquer ordem.
     atualizado.
   - `Main`, com um método `run(args)` que devolve o código de saída; o `main` chama
     `System.exit` com esse valor, o que facilita testar.
+  - Animação de espera enquanto o LLM responde (decisão do autor: hook síncrono com
+    animação). Só aparece quando a saída é um terminal.
 - **Testes:**
   - fluxo feliz com `FakeLlmClient`: imprime e salva;
+  - a animação de espera para quando a resposta chega ou quando há erro;
   - **diff vazio** e **diff só com binários** → aviso, sem chamar o LLM;
   - **primeiro commit** → revisado normalmente;
   - **sem chave**, **timeout**, **erro HTTP** e **JSON inválido** → aviso curto e código 0;
@@ -305,13 +308,16 @@ Os PRs 3, 5, 6 e 8 só dependem do PR 2 e podem ser feitos em qualquer ordem.
   - respeita `core.hooksPath`;
   - um hook já existente não é apagado (conforme a decisão);
   - fora de um repositório git → erro claro;
-  - o script termina com `|| true`, para nunca quebrar o commit.
+  - o script termina com `|| true`, para nunca quebrar o commit;
+  - rodar o `install` duas vezes não duplica a chamada;
+  - pergunta se deve adicionar `.athena/` ao `.gitignore` e respeita a resposta (sim/não;
+    entrada vazia ou fechada não altera nada).
 - **Depende de:** PR 10.
-- **Decisões:**
-  - Hook síncrono (o terminal espera o LLM) ou em segundo plano.
-  - O que fazer com um `post-commit` existente: sobrescrever, encadear ou abortar.
-  - Adicionar `.athena/` ao `.gitignore` do aluno.
-  - Como descobrir o caminho do jar.
+- **Decisões tomadas pelo autor:**
+  - Hook síncrono (o terminal espera o LLM), com animação de espera (PR 10).
+  - Um `post-commit` existente é encadeado, não apagado.
+  - O `install` pergunta ao usuário se deve adicionar `.athena/` ao `.gitignore`.
+- **Decisão em aberto:** como descobrir o caminho do jar.
 
 ### PR 12 — `docs/usage-guide`
 
@@ -348,7 +354,7 @@ Precisam de resposta antes do PR indicado.
 | 2 | **Jackson 2 ou 3?** | 2 | **Decidido (PR 2): Jackson 3.** |
 | 3 | **Adotar o Maven Wrapper (`mvnw`)?** | 2 | **Decidido (PR 2): sim.** |
 | 4 | **`.idea/` continua versionado?** | 2 | **Decidido (PR 2): retirado e ignorado.** |
-| 5 | **Hook síncrono ou em segundo plano?** Síncrono mostra o feedback na hora, mas trava o terminal enquanto o LLM responde. | 11 | **Decidido pelo autor:** síncrono, com uma animação de espera enquanto o LLM responde (PR 10). |
+| 5 | **Hook síncrono ou em segundo plano?** Síncrono mostra o feedback na hora, mas trava o terminal enquanto o LLM responde. | 10 / 11 | **Decidido pelo autor:** síncrono, com uma animação de espera enquanto o LLM responde (PR 10). |
 | 6 | **Modelo padrão do OpenRouter?** Há restrição de custo (modelo gratuito)? | 8 | **Decidido pelo autor:** um modelo gratuito durante os testes; depois, um modelo barato e bom. |
 | 7 | **Histórico em JSON, Markdown ou ambos?** O `install` deve pôr `.athena/` no `.gitignore` do aluno? | 9 / 11 | **Decidido pelo autor:** Markdown e JSON (PR 9); o `install` pergunta ao usuário se deve adicionar `.athena/` ao `.gitignore` (PR 11). |
 | 8 | **`post-commit` já existente:** sobrescrever, encadear ou abortar? | 11 | **Decidido pelo autor:** encadear, sem apagar o hook do aluno. |

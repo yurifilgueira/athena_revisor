@@ -18,7 +18,8 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 - `feedback/FeedbackHistoryException`: falha ao gravar.
 - `CLAUDE.md`: `FeedbackHistory` entrou na estrutura planejada.
 - `docs/ROADMAP.md`: as dúvidas 5, 6, 7 e 8 foram marcadas com as respostas do autor.
-- Testes em `FeedbackHistoryTest`, escritos pelo subagent `junit-test-writer`.
+- Testes em `FeedbackHistoryTest` e `FeedbackHistoryExceptionTest`, escritos pelo subagent
+  `junit-test-writer`.
 
 ### Decisões
 - **Markdown e JSON** (dúvida 7 do roadmap, decidida pelo autor)
@@ -61,6 +62,9 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
   O terceiro ficou registrado, sem correção: um `Feedback` com resumo nulo geraria um
   JSON que o parser recusa. O parser nunca produz resumo nulo, então isso só acontece com
   um `Feedback` montado à mão.
+- O `pr-checker` aprovou o PR. Por sugestão dele, as seções dos PRs 9, 10 e 11 no roadmap
+  passaram a refletir as respostas do autor. Um arquivo que surja entre a checagem e a
+  gravação agora faz o código tentar o próximo sufixo, em vez de dar erro.
 
 ### Próximos passos
 - PR 8 do roadmap (`feat/openrouter-client`), com um modelo gratuito como padrão.
