@@ -40,7 +40,10 @@ public class GitService {
      */
     private static final List<String> REPOSITORY_ENV_VARS = List.of(
             "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY",
-            "GIT_ALTERNATE_OBJECT_DIRECTORIES");
+            "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_COMMON_DIR");
+
+    /** Folga mínima para ler a saída de um processo que terminou bem no fim do prazo. */
+    private static final long MIN_READ_MILLIS = 50;
 
     private final Path workingDirectory;
     private final Duration timeout;
@@ -115,6 +118,7 @@ public class GitService {
         command.addAll(List.of(args));
 
         Process process = start(command);
+        closeQuietly(process);
         CompletableFuture<String> stdout = readAsync(process.getInputStream());
         CompletableFuture<String> stderr = readAsync(process.getErrorStream());
         try {
@@ -122,8 +126,8 @@ public class GitService {
                 throw timeoutException();
             }
             return new Result(process.exitValue(),
-                    stdout.get(deadline.remainingMillis(), TimeUnit.MILLISECONDS),
-                    stderr.get(deadline.remainingMillis(), TimeUnit.MILLISECONDS));
+                    stdout.get(readMillis(deadline), TimeUnit.MILLISECONDS),
+                    stderr.get(readMillis(deadline), TimeUnit.MILLISECONDS));
         } catch (TimeoutException e) {
             throw timeoutException();
         } catch (InterruptedException e) {
@@ -132,7 +136,21 @@ public class GitService {
         } catch (ExecutionException e) {
             throw new GitException("Não foi possível ler a saída do git.", e.getCause());
         } finally {
+            process.descendants().forEach(ProcessHandle::destroyForcibly);
             process.destroyForcibly();
+        }
+    }
+
+    private static long readMillis(Deadline deadline) {
+        return Math.max(MIN_READ_MILLIS, deadline.remainingMillis());
+    }
+
+    /** Fecha o stdin do git: ele nunca deve ficar esperando uma entrada do usuário. */
+    private static void closeQuietly(Process process) {
+        try {
+            process.getOutputStream().close();
+        } catch (IOException ignored) {
+            // Sem stdin para fechar: nada a fazer.
         }
     }
 

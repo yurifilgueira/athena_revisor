@@ -89,7 +89,9 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
   - leitura das saídas sem limite de tempo;
   - `textconv` ainda chamava programas externos;
   - dentro de `.git/` ou num repositório bare, a verificação passava;
-  - o erro de `safe.directory` virava "não é um repositório";
+  - quando o git falhava (por exemplo, por `safe.directory`), a mensagem não mostrava o
+    motivo. Agora inclui a mensagem do git, embora continue começando com "não é um
+    repositório";
   - a verificação dependia do formato dos argumentos.
 
   O `junit-test-writer` atualizou os testes para cobrir esses casos, e os testes deixaram
@@ -100,6 +102,17 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
   `GitService` passou a removê-las antes de chamar o git. Não há teste automatizado para
   isso, porque seria preciso iniciar a JVM com essas variáveis; fica para o teste manual
   do hook (PR 12).
+- Na segunda conferência, o `pr-checker` aprovou e fez mais sugestões. Foram aplicadas:
+  - o stdin do git é fechado e os processos filhos também são encerrados;
+  - a leitura das saídas ganhou uma folga mínima de 50 ms, para um processo que termina
+    bem no fim do prazo não ser confundido com timeout;
+  - `GIT_COMMON_DIR` entrou na lista de variáveis removidas.
+
+  Ficaram registradas, sem mudança:
+  - o diff é lido inteiro na memória antes de o `DiffFilter` truncar. Isso só pesa em
+    commits de centenas de MB, e o PR 6 avalia se vale limitar a leitura;
+  - quem usa `GIT_DIR` de propósito (por exemplo, um repositório bare de dotfiles) recebe
+    o aviso curto de "não é repositório", sem quebrar o commit.
 - Ficou de fora: testar o caso "git não instalado". Isso exigiria tornar o caminho do
   executável configurável só para o teste, o que não compensa.
 
