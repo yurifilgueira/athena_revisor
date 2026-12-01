@@ -30,6 +30,10 @@ import org.junit.jupiter.params.provider.ValueSource;
  */
 class GitServiceTest {
 
+    private static final List<String> ENV_POINTING_TO_A_REPO = List.of(
+            "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY",
+            "GIT_ALTERNATE_OBJECT_DIRECTORIES");
+
     @TempDir
     Path repo;
 
@@ -144,7 +148,78 @@ class GitServiceTest {
                 exception.getMessage());
     }
 
+    @Test
+    @DisplayName("lança GitException quando executado de dentro da pasta .git")
+    void throwsWhenRunFromInsideGitDirectory() throws IOException {
+        // Arrange
+        createRepoWithTwoCommits();
+        GitService service = new GitService(repo.resolve(".git"));
+
+        // Act
+        GitException exception = assertThrows(GitException.class, service::readHeadCommit);
+
+        // Assert
+        assertTrue(exception.getMessage().contains("não é um repositório git"),
+                exception.getMessage());
+    }
+
+    @Test
+    @DisplayName("lança GitException quando o repositório é bare (sem pasta de trabalho)")
+    void throwsWhenRepositoryIsBare() throws IOException {
+        // Arrange
+        createRepoWithTwoCommits();
+        Path bare = repo.resolve("copia.git");
+        git("clone", "-q", "--bare", repo.toString(), bare.toString());
+        GitService service = new GitService(bare);
+
+        // Act
+        GitException exception = assertThrows(GitException.class, service::readHeadCommit);
+
+        // Assert
+        assertTrue(exception.getMessage().contains("não é um repositório git"),
+                exception.getMessage());
+    }
+
+    @Test
+    @DisplayName("lança GitException com 'falhou' quando um comando do git falha (objeto corrompido)")
+    void throwsWhenGitCommandFails() throws IOException {
+        // Arrange
+        createRepoWithTwoCommits();
+        git("config", "gc.auto", "0");
+        String blob = git("rev-parse", "HEAD:segundo.txt").strip();
+        Path looseObject = repo.resolve(".git/objects")
+                .resolve(blob.substring(0, 2)).resolve(blob.substring(2));
+        Assumptions.assumeTrue(Files.exists(looseObject),
+                "o blob não está como objeto solto (foi compactado)");
+        Files.delete(looseObject);
+        GitService service = new GitService(repo);
+
+        // Act
+        GitException exception = assertThrows(GitException.class, service::readHeadCommit);
+
+        // Assert
+        assertTrue(exception.getMessage().contains("falhou"), exception.getMessage());
+    }
+
     // ---------- mensagem e caminhos com acento ----------
+
+    @Test
+    @DisplayName("no primeiro commit (sem pais) lê o hash e a mensagem corretamente")
+    void firstCommitHasCorrectHashAndMessage() throws IOException {
+        // Arrange
+        initRepo();
+        String message = "Primeiro commit\n\nCorpo com acentuação.";
+        commitFile("primeiro.txt", "olá\n", message);
+        String expectedHash = git("rev-parse", "HEAD").strip();
+
+        // Act
+        CommitInfo info = new GitService(repo).readHeadCommit();
+
+        // Assert
+        assertAll(
+                () -> assertEquals(expectedHash, info.hash()),
+                () -> assertEquals(message, info.message()));
+    }
 
     @Test
     @DisplayName("preserva mensagem com várias linhas e acentos, sem espaços nas pontas")
@@ -283,6 +358,26 @@ class GitServiceTest {
                 () -> assertTrue(diff.contains("+++ b/segundo.txt"), diff));
     }
 
+    @Test
+    @DisplayName("textconv configurado via .gitattributes não é aplicado ao diff")
+    void textconvIsNotApplied() throws IOException {
+        // Arrange
+        initRepo();
+        Files.writeString(repo.resolve(".gitattributes"), "*.txt diff=maiusculas\n");
+        git("config", "diff.maiusculas.textconv", "tr a-z A-Z <");
+        commitFile("texto.txt", "conteudo original\n", "Add text file");
+        assertTrue(git("show", "--format=", "HEAD").contains("+CONTEUDO ORIGINAL"),
+                "pré-condição: o textconv de teste deveria valer para o git show comum");
+
+        // Act
+        String diff = new GitService(repo).readHeadCommit().diff();
+
+        // Assert
+        assertAll(
+                () -> assertTrue(diff.contains("+conteudo original"), diff),
+                () -> assertFalse(diff.contains("CONTEUDO ORIGINAL"), diff));
+    }
+
     // ---------- helpers ----------
 
     private void initRepo() {
@@ -344,6 +439,8 @@ class GitServiceTest {
                 .directory(dir.toFile())
                 .redirectErrorStream(true);
         Map<String, String> env = builder.environment();
+        // Dentro de um git hook essas variáveis apontam para o repositório real.
+        ENV_POINTING_TO_A_REPO.forEach(env::remove);
         env.put("GIT_CONFIG_GLOBAL", "/dev/null");
         env.put("GIT_CONFIG_NOSYSTEM", "1");
         env.put("GIT_EDITOR", "true");
