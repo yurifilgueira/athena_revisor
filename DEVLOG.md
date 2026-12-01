@@ -7,7 +7,7 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 
 ## 2026-12-01 — Cliente do OpenRouter
 
-**PR:** #<a definir> · **Branch:** `feat/openrouter-client`
+**PR:** #10 · **Branch:** `feat/openrouter-client`
 
 ### O que mudou
 - Pacote `br.com.athena.revisor.llm`:
