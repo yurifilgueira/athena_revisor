@@ -7,7 +7,7 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 
 ## 2026-12-01 — Roadmap de implementação e registro da estrutura Maven inicial
 
-**PR:** #<a definir> · **Branch:** `docs/roadmap`
+**PR:** #2 · **Branch:** `docs/roadmap`
 
 ### O que mudou
 - Criado `docs/ROADMAP.md` com três partes:
