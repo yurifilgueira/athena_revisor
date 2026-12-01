@@ -348,10 +348,10 @@ Precisam de resposta antes do PR indicado.
 | 2 | **Jackson 2 ou 3?** | 2 | **Decidido (PR 2): Jackson 3.** |
 | 3 | **Adotar o Maven Wrapper (`mvnw`)?** | 2 | **Decidido (PR 2): sim.** |
 | 4 | **`.idea/` continua versionado?** | 2 | **Decidido (PR 2): retirado e ignorado.** |
-| 5 | **Hook síncrono ou em segundo plano?** Síncrono mostra o feedback na hora, mas trava o terminal enquanto o LLM responde. | 11 | — |
-| 6 | **Modelo padrão do OpenRouter?** Há restrição de custo (modelo gratuito)? | 8 | — |
-| 7 | **Histórico em JSON, Markdown ou ambos?** O `install` deve pôr `.athena/` no `.gitignore` do aluno? | 9 / 11 | — |
-| 8 | **`post-commit` já existente:** sobrescrever, encadear ou abortar? | 11 | Encadear, sem apagar o hook do aluno. |
+| 5 | **Hook síncrono ou em segundo plano?** Síncrono mostra o feedback na hora, mas trava o terminal enquanto o LLM responde. | 11 | **Decidido pelo autor:** síncrono, com uma animação de espera enquanto o LLM responde (PR 10). |
+| 6 | **Modelo padrão do OpenRouter?** Há restrição de custo (modelo gratuito)? | 8 | **Decidido pelo autor:** um modelo gratuito durante os testes; depois, um modelo barato e bom. |
+| 7 | **Histórico em JSON, Markdown ou ambos?** O `install` deve pôr `.athena/` no `.gitignore` do aluno? | 9 / 11 | **Decidido pelo autor:** Markdown e JSON (PR 9); o `install` pergunta ao usuário se deve adicionar `.athena/` ao `.gitignore` (PR 11). |
+| 8 | **`post-commit` já existente:** sobrescrever, encadear ou abortar? | 11 | **Decidido pelo autor:** encadear, sem apagar o hook do aluno. |
 | 9 | **Limite do tamanho do diff?** | 6 | **Proposto (PR 6):** 20 mil caracteres, mantendo arquivos inteiros. Aguardando revisão do autor. |
 | 10 | **Commits de merge e `--amend`** também disparam o hook: revisar ou pular? | 5 / 10 | — |
 | 11 | **Sistemas suportados:** só Linux/macOS, ou também Windows (Git Bash)? | 11 | — |
