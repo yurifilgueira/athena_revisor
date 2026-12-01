@@ -1,0 +1,17 @@
+diff --git a/src/Pessoa.java b/src/Pessoa.java
+new file mode 100644
+index 0000000..3c779df
+--- /dev/null
++++ b/src/Pessoa.java
+@@ -0,0 +1,4 @@
++public class Pessoa {
++    String nome;
++    int idade;
++}
+diff --git a/target/classes/app.properties b/target/classes/app.properties
+new file mode 100644
+index 0000000..ea80fbe
+--- /dev/null
++++ b/target/classes/app.properties
+@@ -0,0 +1 @@
++Pessoa compilada (falso .properties gerado)

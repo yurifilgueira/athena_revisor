@@ -1,0 +1,4 @@
+diff --git a/src/Pessoa.java b/src/Aluno.java
+similarity index 100%
+rename from src/Pessoa.java
+rename to src/Aluno.java

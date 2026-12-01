@@ -1,0 +1,21 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+index 0000000..c8b24ee
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,2 @@
++# Calculadora
++Meu primeiro programa em Java.
+diff --git a/src/Calculadora.java b/src/Calculadora.java
+new file mode 100644
+index 0000000..ba4b325
+--- /dev/null
++++ b/src/Calculadora.java
+@@ -0,0 +1,7 @@
++public class Calculadora {
++    public static void main(String[] args) {
++        int a = 10;
++        int b = 0;
++        System.out.println(a / b);
++    }
++}
