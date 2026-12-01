@@ -7,7 +7,7 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 
 ## 2026-12-01 — Subagents do projeto e uso no fluxo de PR
 
-**PR:** #<a definir> · **Branch:** `chore/subagents`
+**PR:** #1 · **Branch:** `chore/subagents`
 
 ### O que mudou
 - Adicionados três subagents do Claude Code em `.claude/agents/`:
