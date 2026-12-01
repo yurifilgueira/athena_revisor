@@ -19,7 +19,7 @@ import java.util.concurrent.TimeoutException;
  * <p>Todos os comandos de uma leitura dividem um único prazo ({@link #DEFAULT_TIMEOUT} por
  * padrão), para que um git travado nunca prenda o terminal do aluno por mais que isso.
  */
-public class GitService {
+public class GitService implements CommitSource {
 
     public static final Duration DEFAULT_TIMEOUT = Duration.ofSeconds(10);
 
@@ -57,6 +57,17 @@ public class GitService {
         this.timeout = timeout;
     }
 
+    /**
+     * Pasta raiz do repositório (onde fica o {@code .git}), mesmo quando
+     * {@code workingDirectory} é uma subpasta.
+     */
+    public Path repositoryRoot() {
+        Deadline deadline = new Deadline(timeout);
+        ensureInsideWorkTree(deadline);
+        return Path.of(run(deadline, "rev-parse", "--show-toplevel").strip());
+    }
+
+    @Override
     public CommitInfo readHeadCommit() {
         Deadline deadline = new Deadline(timeout);
         ensureInsideWorkTree(deadline);
