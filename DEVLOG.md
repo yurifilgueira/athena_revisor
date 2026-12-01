@@ -5,6 +5,85 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 
 ---
 
+## 2026-12-01 — Roadmap de implementação e registro da estrutura Maven inicial
+
+**PR:** #<a definir> · **Branch:** `docs/roadmap`
+
+### O que mudou
+- Criado `docs/ROADMAP.md` com três partes:
+  - as divergências entre o projeto atual e o `CLAUDE.md`;
+  - o plano de implementação em 12 PRs, cada um com branch, objetivo, escopo, classes,
+    testes previstos, dependências e decisões pendentes;
+  - as dúvidas em aberto.
+- Registro da estrutura Maven criada pelo autor no commit `64f9c4e` ("feat: create
+  project"), que não tinha entrada neste DEVLOG:
+  - `pom.xml` com `groupId` `br.com.athena`, `artifactId` `athena_revisor`, versão
+    `1.0-SNAPSHOT`, `maven.compiler.source/target` 25 e codificação UTF-8. Não tem
+    dependências nem plugins.
+  - `src/main/java/br/com/athena/Main.java` com um `static void main()` vazio, no estilo
+    de *instance main* do Java 25 (sem `String[] args`).
+  - `.gitignore` no modelo do IntelliJ (Maven, IntelliJ, Eclipse, NetBeans, VS Code, macOS).
+  - `.idea/` parcialmente versionado (`.gitignore`, `encodings.xml`, `misc.xml` com
+    `JDK_25`, `vcs.xml`).
+  - Pasta `.mvn/` vazia (sem Maven Wrapper).
+  - Ainda não existe `src/test/`.
+- Divergências encontradas em relação ao `CLAUDE.md`. A lista completa está na seção 1 do
+  roadmap; nada foi corrigido neste PR.
+  - Java 25 no pom contra Java 21 no `CLAUDE.md`.
+  - Faltam as dependências do JUnit 6 e do Jackson.
+  - O pacote é `br.com.athena`, e não `br.com.athena.revisor`.
+  - O `Main` não recebe argumentos.
+  - Não há plugin para gerar o jar executável, e o nome do jar não seria
+    `athena-revisor.jar`.
+  - O `mvn` não está no PATH e não há wrapper.
+  - O `.gitignore` não ignora `.env` nem `.athena/`.
+
+### Decisões
+- **Dividir a implementação em 12 PRs, ordenados pelas dependências entre as classes**
+  - Alternativas consideradas: um PR grande com tudo; um PR por camada (todos os modelos,
+    depois todos os serviços).
+  - Por quê: PRs pequenos são mais fáceis de revisar e cada um entrega uma classe testada.
+    Ordenar pelas dependências permite fazer em paralelo os PRs que só dependem da base
+    Maven (modelo do feedback, `GitService`, `DiffFilter`, `OpenRouterClient`).
+- **Registrar as divergências sem corrigi-las neste PR**
+  - Alternativas consideradas: já ajustar o `pom.xml` e o pacote aqui.
+  - Por quê: foi o pedido do autor. Além disso, várias correções dependem de decisões
+    ainda abertas (Java 21 ou 25, Jackson 2 ou 3, wrapper), então este PR fica só com
+    documentação e as correções vão para o PR 2 (`chore/maven-setup`).
+- **`LlmClient` recebendo strings (`complete(system, user)`) no plano**
+  - Alternativas consideradas: receber o record `Prompt` do `PromptBuilder`.
+  - Por quê: o PR do OpenRouter não precisa esperar o PR do prompt. Os dois ficam
+    independentes e só se encontram no `ReviewService`.
+- **Nova classe `ReviewService` no plano, fora da estrutura do `CLAUDE.md`**
+  - Alternativas consideradas: orquestrar o fluxo dentro do `Main`.
+  - Por quê: o `CLAUDE.md` proíbe lógica de negócio no `Main`. O `CLAUDE.md` só será
+    atualizado no PR que criar a classe (PR 10), quando a decisão for de fato tomada.
+- **Testes do `OpenRouterClient` com servidor HTTP local da JDK**
+  - Alternativas consideradas: Mockito sobre o `HttpClient`; uma subclasse fake de
+    `HttpClient`.
+  - Por quê: o `com.sun.net.httpserver.HttpServer` já vem na JDK, não precisa de
+    dependência nova e testa a requisição HTTP de verdade, sem internet.
+
+### Processo com IA
+- O autor pediu ao Claude, em plan mode, três coisas antes de qualquer código: comparar a
+  estrutura existente com o `CLAUDE.md`, montar um roadmap em PRs pequenos e listar dúvidas.
+- O Claude leu `CLAUDE.md`, `DEVLOG.md`, `pom.xml`, `src/`, `.gitignore` e `.idea/`, e
+  conferiu no cache local do Maven quais versões de JUnit, Jackson e plugins já estavam
+  disponíveis.
+- Antes de criar a branch, o Claude perguntou se devia esperar o merge do PR #1, porque os
+  dois PRs mexem no topo do DEVLOG. O autor pediu para conferir: o PR #1 já estava
+  mergeado, então a branch partiu da `main` atualizada.
+- O plano foi aprovado pelo autor sem alterações.
+- O Claude incluiu recomendações para algumas dúvidas (Java 21, Jackson 3, wrapper, tirar
+  o `.idea/`, encadear hooks existentes). São só sugestões: a decisão é do autor.
+
+### Próximos passos
+- O autor responder às dúvidas da seção 4 do roadmap, principalmente as quatro que
+  bloqueiam o PR 2.
+- PR 2 (`chore/maven-setup`): alinhar o build ao `CLAUDE.md`.
+
+---
+
 ## 2026-12-01 — Subagents do projeto e uso no fluxo de PR
 
 **PR:** #1 · **Branch:** `chore/subagents`
