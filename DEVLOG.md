@@ -5,6 +5,86 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 
 ---
 
+## 2026-12-01 — Leitura do commit atual com o GitService
+
+**PR:** #<a definir> · **Branch:** `feat/git-service`
+
+### O que mudou
+- Pacote `br.com.athena.revisor.git`:
+  - `GitService`: recebe a pasta do repositório (e um timeout opcional) e devolve um
+    `CommitInfo` do `HEAD`. Por baixo, chama o executável `git` com `ProcessBuilder`.
+  - `CommitInfo` (record): `hash`, `message`, `diff`, `mergeCommit` e `shortHash()`.
+  - `GitException`: erro com mensagem clara em português nestes casos:
+    - pasta fora de um repositório;
+    - repositório sem commits;
+    - git não instalado;
+    - comando que falhou;
+    - comando que passou do tempo limite.
+- Testes em `GitServiceTest` e `CommitInfoTest`, escritos pelo subagent `junit-test-writer`,
+  com repositórios git reais em `@TempDir`.
+
+### Decisões
+- **Chamar o executável `git` em vez de usar uma biblioteca (JGit)**
+  - Alternativas consideradas: JGit (implementação de git em Java).
+  - Por quê: o aluno que usa um hook de git já tem o git instalado, e não é preciso
+    adicionar uma dependência grande. O diff sai exatamente no formato que o aluno vê no
+    terminal.
+- **Testes com git real em `@TempDir`**
+  - Alternativas consideradas: um executor de comandos fake que devolve saídas prontas.
+  - Por quê: o que importa testar é justamente a interação com o git: primeiro commit,
+    merge, binários, acentos. Um fake só repetiria o que imaginamos que o git faz. O custo
+    é que os testes exigem o git instalado, o que já é verdade para quem desenvolve um hook
+    de git. Continuam funcionando sem internet.
+- **Primeiro commit com `git show --root`**
+  - Alternativas consideradas: comparar com a árvore vazia do git
+    (`4b825dc...`) quando não há pai.
+  - Por quê: `--root` faz o próprio `git show` tratar o commit sem pai, mostrando todos os
+    arquivos como novos. É uma opção a menos para entender e funciona do mesmo jeito em
+    todos os commits.
+- **Commits de merge: diff contra o primeiro pai, com a marcação `mergeCommit`** (dúvida 10
+  do roadmap, parte do git)
+  - Alternativas consideradas: o diff combinado padrão do `git show`, que num merge sem
+    conflitos sai vazio; recusar merges no `GitService`.
+  - Por quê: com `--first-parent`, o diff mostra tudo o que entrou pelo merge. Pular ou não
+    o merge é uma decisão de produto, então fica para o `review` (PR 10), que recebe a
+    marcação `mergeCommit`. Proposta: pular, porque o código já foi revisado commit a
+    commit na branch de origem.
+- **Neutralizar configurações pessoais do git**
+  - Alternativas consideradas: confiar na configuração padrão.
+  - Por quê: o diff precisa sair sempre no mesmo formato para o `DiffFilter` (PR 6)
+    entender. Configurações do aluno como `color.ui=always`, `diff.noprefix` ou um
+    programa externo de diff mudariam a saída. Por isso o `git show` sempre recebe
+    `--no-color`, `--no-ext-diff` e `--src-prefix=a/ --dst-prefix=b/`, e todo comando roda
+    com `core.quotePath=false` (caminhos com acento sem escape), saída em UTF-8 e
+    `log.showSignature=false` (sem linhas de assinatura GPG na mensagem).
+- **Timeout de 10 segundos por comando**
+  - Alternativas consideradas: sem limite.
+  - Por quê: um git travado (por exemplo, esperando um lock) não pode prender o terminal do
+    aluno depois do commit. Ler commits locais leva milissegundos, então 10 segundos é
+    folgado.
+- **Ler stdout e stderr em paralelo**
+  - Alternativas consideradas: ler um depois do outro.
+  - Por quê: se o git escreve muito em um dos dois e ninguém lê, o buffer enche e o
+    processo trava. Ler os dois ao mesmo tempo evita isso.
+
+### Processo com IA
+- O PR #3 foi mergeado durante o trabalho. O Claude mudou a base do #4 para a `main`, tirou
+  do corpo dele o aviso de "PR empilhado" e criou esta branch em cima de
+  `feat/feedback-printer` (#5).
+- Antes dos testes, o Claude rodou o `GitService` no próprio repositório e comparou a saída
+  do `git show` num commit de merge com e sem `--first-parent`: sem a opção, o diff saía
+  vazio.
+- O `junit-test-writer` encontrou dois problemas, corrigidos antes do commit:
+  - a mensagem de timeout arredondava para segundos inteiros ("mais de 0 segundos");
+  - faltava neutralizar o `log.showSignature`, que mistura linhas de assinatura à mensagem.
+- Ficou de fora: testar o caso "git não instalado". Isso exigiria tornar o caminho do
+  executável configurável só para o teste, o que não compensa.
+
+### Próximos passos
+- PR 6 (`feat/diff-filter`): filtrar binários e arquivos gerados e truncar diffs grandes.
+
+---
+
 ## 2026-12-01 — Exibição do feedback no terminal
 
 **PR:** #5 · **Branch:** `feat/feedback-printer`
