@@ -9,17 +9,17 @@ Projeto da disciplina de Desenvolvimento Assistido por IA: o processo de desenvo
 
 ## Stack
 
-- Java 21
-- Maven
+- Java 25
+- Maven, sempre pelo Maven Wrapper (`./mvnw`): não é preciso ter o Maven instalado
 - `java.net.http.HttpClient` (da JDK) para chamar o OpenRouter
-- Jackson para ler e escrever JSON
+- Jackson 3 (`tools.jackson`) para ler e escrever JSON
 - JUnit 6 (Jupiter) para testes unitários; Mockito apenas quando um fake não bastar
 
 ## Comandos
 
 ```bash
-mvn test                                        # rodar os testes
-mvn package                                     # gerar target/athena-revisor.jar (com dependências)
+./mvnw test                                     # rodar os testes
+./mvnw package                                  # gerar target/athena-revisor.jar (com dependências)
 java -jar target/athena-revisor.jar install     # instalar o git hook no repositório atual
 java -jar target/athena-revisor.jar review      # revisar o último commit manualmente
 ```
@@ -117,12 +117,12 @@ testadas com os diffs de exemplo em `src/test/resources/fixtures/`.
 - **Nunca chamar a API real nos testes.** Usar uma implementação fake de `LlmClient`.
 - Cobrir os casos de falha: sem chave, timeout, erro HTTP, JSON inválido, primeiro commit,
   diff vazio, diff só com binários.
-- `mvn test` precisa passar sem internet e sem `OPENROUTER_API_KEY` definida.
+- `./mvnw test` precisa passar sem internet e sem `OPENROUTER_API_KEY` definida.
 
 ## Como trabalhar neste projeto
 
 - Para mudanças com mais de um arquivo, apresentar um plano antes de editar.
-- Rodar `mvn test` antes de considerar uma tarefa concluída.
+- Rodar `./mvnw test` antes de considerar uma tarefa concluída.
 - Não adicionar dependências ao `pom.xml` sem perguntar.
 - Quando uma decisão de arquitetura mudar, atualizar este arquivo.
 
@@ -133,7 +133,7 @@ Nenhuma alteração entra direto na `main`. Para cada tarefa:
 1. Partir da `main` atualizada: `git checkout main && git pull`.
 2. Criar uma branch com prefixo pelo tipo de mudança:
    `feat/`, `fix/`, `test/`, `refactor/`, `docs/`, `chore/` (ex.: `feat/openrouter-client`).
-3. Implementar, com testes, e rodar `mvn test`.
+3. Implementar, com testes, e rodar `./mvnw test`.
    - Usar o subagent `junit-test-writer` para os testes de toda classe nova ou alterada.
    - Usar o subagent `prompt-evaluator` quando templates de prompt mudarem
      (`src/main/resources/prompts/`).
@@ -174,7 +174,7 @@ Corpo do PR (em português):
 <comandos e o que esperar>
 
 ## Checklist
-- [ ] `mvn test` passando
+- [ ] `./mvnw test` passando
 - [ ] `pr-checker` sem problemas bloqueantes
 - [ ] DEVLOG.md atualizado
 - [ ] CLAUDE.md atualizado (se alguma decisão de arquitetura mudou)
@@ -222,3 +222,9 @@ fica no `DEVLOG.md`.
 - OpenRouter em vez de um provedor fixo: permite trocar de modelo sem mudar código.
 - `HttpClient` da JDK em vez de biblioteca HTTP: uma dependência a menos.
 - Interface `LlmClient`: permite testar tudo sem rede e trocar de provedor no futuro.
+- Java 25 (LTS) em vez de 21: é o JDK usado no desenvolvimento; o aluno precisa de Java 25+
+  para rodar o jar.
+- Jackson 3 em vez de 2: linha atual da biblioteca, com exceções não checadas.
+- Maven Wrapper versionado: ninguém precisa instalar o Maven para compilar ou testar.
+- Jar executável gerado pelo `maven-shade-plugin`, com as dependências dentro.
+- Arquivos de IDE (`.idea/`) fora do repositório.

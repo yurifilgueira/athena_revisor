@@ -342,12 +342,12 @@ outros provedores de LLM.
 
 Precisam de resposta antes do PR indicado.
 
-| # | Dúvida | Antes do PR | Recomendação |
+| # | Dúvida | Antes do PR | Recomendação / decisão |
 |---|--------|-------------|--------------|
-| 1 | **Java 21 ou 25?** O pom e o JDK instalado estão em 25; o `CLAUDE.md` diz 21. | 2 | `release` 21, compilando com o JDK 25. O jar roda na máquina do aluno, e o 21 alcança mais gente. Se a escolha for 25, o `CLAUDE.md` é atualizado. |
-| 2 | **Jackson 2 ou 3?** | 2 | 3: é a linha atual e usa exceções não checadas. |
-| 3 | **Adotar o Maven Wrapper (`mvnw`)?** | 2 | Sim. O `mvn` não está no PATH, e assim ninguém precisa instalar o Maven. |
-| 4 | **`.idea/` continua versionado?** | 2 | Tirar do repositório e ignorar. |
+| 1 | **Java 21 ou 25?** O pom e o JDK instalado estão em 25; o `CLAUDE.md` diz 21. | 2 | **Decidido (PR 2): Java 25.** A recomendação era 21; o autor manteve o 25. |
+| 2 | **Jackson 2 ou 3?** | 2 | **Decidido (PR 2): Jackson 3.** |
+| 3 | **Adotar o Maven Wrapper (`mvnw`)?** | 2 | **Decidido (PR 2): sim.** |
+| 4 | **`.idea/` continua versionado?** | 2 | **Decidido (PR 2): retirado e ignorado.** |
 | 5 | **Hook síncrono ou em segundo plano?** Síncrono mostra o feedback na hora, mas trava o terminal enquanto o LLM responde. | 11 | — |
 | 6 | **Modelo padrão do OpenRouter?** Há restrição de custo (modelo gratuito)? | 8 | — |
 | 7 | **Histórico em JSON, Markdown ou ambos?** O `install` deve pôr `.athena/` no `.gitignore` do aluno? | 9 / 11 | — |

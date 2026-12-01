@@ -12,12 +12,12 @@ Passos:
 1. Leia o CLAUDE.md.
 2. Veja as mudanças da branch em relação à `main`:
    `git diff main...HEAD` e `git log main..HEAD --oneline`.
-3. Rode `mvn test`.
+3. Rode `./mvnw test`.
 4. Confira cada item da lista abaixo.
 
 Lista de verificação:
 
-- **Testes:** toda classe nova ou alterada em `src/main` tem testes; `mvn test` passa;
+- **Testes:** toda classe nova ou alterada em `src/main` tem testes; `./mvnw test` passa;
   nenhum teste chama a API real.
 - **Segurança:** nenhuma chave, token ou valor de `.env` no código, nos testes ou nos logs.
 - **Regra do hook:** nenhum caminho do modo `review` pode quebrar o commit; exceções são
@@ -46,7 +46,7 @@ Problemas bloqueantes:
 Sugestões (não bloqueantes):
 - ...
 
-mvn test: <passou/falhou, com resumo>
+./mvnw test: <passou/falhou, com resumo>
 ```
 
 Não edite arquivos, não faça commit, push nem abra PR.
