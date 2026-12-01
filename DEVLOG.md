@@ -5,6 +5,79 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 
 ---
 
+## 2026-12-01 — Modelo do feedback e parser da resposta do LLM
+
+**PR:** #<a definir> · **Branch:** `feat/feedback-model`
+
+### O que mudou
+- Pacote `br.com.athena.revisor.feedback`:
+  - `Feedback` (record): `summary`, `strengths`, `suggestions` e `topicsToStudy`. O
+    construtor troca listas nulas por listas vazias e guarda cópias imutáveis.
+  - `Suggestion` (record): `file`, `line`, `problem`, `whyItMatters`, `howToImprove`.
+  - `FeedbackParser`: converte o texto devolvido pelo LLM em `Feedback`.
+  - `FeedbackParseException`: erro com mensagem clara em português.
+- Testes `FeedbackParserTest` e `FeedbackTest`, escritos pelo subagent `junit-test-writer`.
+
+### Decisões
+- **Campos do JSON em português, componentes dos records em inglês**
+  - Alternativas consideradas: usar os nomes em português nos records; `@JsonProperty` nos
+    records para o Jackson mapear sozinho.
+  - Por quê: o `CLAUDE.md` define o JSON em português (é o que o LLM produz) e o código em
+    inglês. O parser lê a árvore JSON (`JsonNode`) campo a campo em vez de mapear direto para
+    os records. Assim ele consegue ser tolerante com campos ruins e dar mensagens de erro
+    específicas, o que o mapeamento automático não faz.
+- **O que é obrigatório**
+  - Alternativas consideradas: exigir todos os campos; aceitar tudo vazio.
+  - Por quê: só o `resumo` é obrigatório. Sem ele não há feedback. Listas ausentes viram
+    listas vazias, e uma sugestão sem `problema` é descartada, porque não diz nada ao aluno.
+    Uma resposta com pequenas falhas ainda ensina alguma coisa, então ela é aproveitada em
+    vez de virar erro.
+- **`arquivo` opcional na sugestão**
+  - Alternativas consideradas: exigir o arquivo.
+  - Por quê: o `CLAUDE.md` pede para comentar mensagens de commit vagas, e essa sugestão não
+    se refere a nenhum arquivo.
+- **`linha` tolerante**
+  - Alternativas consideradas: aceitar só número; falhar em valor inválido.
+  - Por quê: LLMs às vezes devolvem `"12"` ou `"10-15"`. Inteiro positivo ou texto só com
+    dígitos é aceito; o resto vira `null` (sugestão sem linha) em vez de descartar a
+    sugestão inteira.
+- **JSON dentro de markdown ou com texto em volta**
+  - Alternativas consideradas: exigir JSON puro; confiar só no `response_format` da API.
+  - Por quê: muitos modelos embrulham o JSON em ```` ```json ````. O parser recorta do
+    primeiro `{` ao último `}`. É simples e cobre os casos comuns. Mesmo que o PR 8 use
+    `response_format`, nem todo modelo do OpenRouter suporta esse parâmetro.
+- **No máximo 5 sugestões (`MAX_SUGGESTIONS`)**
+  - Alternativas consideradas: aceitar quantas vierem; falhar acima de 5.
+  - Por quê: o `CLAUDE.md` pede de 3 a 5 sugestões, das mais importantes para as menos. O
+    prompt vai pedir isso, e o parser garante o limite mantendo as primeiras.
+- **Exceção não checada**
+  - Alternativas consideradas: exceção checada (`extends Exception`).
+  - Por quê: segue o estilo do Jackson 3, e quem trata o erro é o `Main` no modo `review`,
+    que captura tudo.
+
+### Processo com IA
+- O autor autorizou o Claude a seguir o roadmap enquanto revisa os PRs em ordem. Por isso
+  este PR foi aberto em cima da branch `chore/maven-setup` (PR #3), que ainda não foi
+  mergeada.
+- As decisões em aberto do PR 3 no roadmap foram tomadas pelo Claude com base no
+  `CLAUDE.md` e ficam aqui para o autor revisar.
+- O Claude conferiu no jar do Jackson 3 os nomes novos da API (`isString`, `stringValue`,
+  `values`) antes de escrever o parser, porque vários métodos mudaram de nome desde o
+  Jackson 2.
+- Os testes foram escritos pelo subagent `junit-test-writer`: 67 testes no pacote
+  `feedback`, contando os casos parametrizados. Ele apontou que dois objetos seguidos
+  (`{...},{...}`) só eram rejeitados por causa de um padrão do Jackson 3. O Claude ativou
+  `FAIL_ON_TRAILING_TOKENS` explicitamente no `JsonMapper`, para a regra não depender desse
+  padrão.
+- Limitação conhecida, registrada e não corrigida: se o LLM escrever `{` ou `}` no texto em
+  volta do JSON, o recorte do primeiro `{` ao último `}` pega lixo e o resultado vira "JSON
+  inválido". Só vale a pena tratar isso se acontecer na prática.
+
+### Próximos passos
+- PR 4 (`feat/feedback-printer`): exibir o `Feedback` no terminal.
+
+---
+
 ## 2026-12-01 — Base Maven alinhada ao CLAUDE.md
 
 **PR:** #3 · **Branch:** `chore/maven-setup`
