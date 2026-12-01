@@ -7,7 +7,7 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 
 ## 2026-12-01 — Exibição do feedback no terminal
 
-**PR:** #<a definir> · **Branch:** `feat/feedback-printer`
+**PR:** #5 · **Branch:** `feat/feedback-printer`
 
 ### O que mudou
 - `feedback/FeedbackPrinter`: recebe um `PrintStream` e um `boolean useColors` no
