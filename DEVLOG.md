@@ -22,6 +22,7 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
     e `LlmResponseException`.
 - Testes com um servidor HTTP local da JDK e um `FakeLlmClient` reutilizável em `src/test`,
   escritos pelo subagent `junit-test-writer`.
+- `CLAUDE.md`: estrutura planejada, regra do OpenRouter e decisões registradas atualizadas.
 
 ### Decisões
 - **Modelo padrão `google/gemma-4-31b-it:free`** (dúvida 6: o autor pediu um modelo
@@ -74,6 +75,11 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
   - a mensagem de timeout mostrava "0 segundos" para limites menores que 1 s;
   - o construtor do `OpenRouterConfig` aceitava chave ou modelo nulos, o que causava
     `NullPointerException` ao limpar a chave das mensagens. Agora ele valida os campos.
+- O `pr-checker` aprovou o PR e apontou que o `CLAUDE.md` precisava refletir a
+  arquitetura nova. A árvore ganhou `OpenRouterConfig` e as exceções, a regra passou a ser
+  "só `OpenRouterClient` e `OpenRouterConfig` conhecem o OpenRouter", e o `Map` de
+  variáveis entrou em "Decisões registradas". O PR 10 deve criar o `HttpClient` com
+  `connectTimeout`.
 
 ### Próximos passos
 - Criar o `.env.example` (autor) ou liberar o arquivo na regra de permissão.
