@@ -228,3 +228,5 @@ fica no `DEVLOG.md`.
 - Maven Wrapper versionado: ninguém precisa instalar o Maven para compilar ou testar.
 - Jar executável gerado pelo `maven-shade-plugin`, com as dependências dentro.
 - Arquivos de IDE (`.idea/`) fora do repositório.
+- Executável `git` (via `ProcessBuilder`) em vez de JGit: o aluno já tem o git, e o diff sai
+  no formato que ele conhece. Leitura com prazo único de 10 s, para o hook nunca travar.

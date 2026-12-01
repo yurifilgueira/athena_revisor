@@ -20,8 +20,8 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
     - git não instalado;
     - comando que falhou;
     - comando que passou do tempo limite.
-- Testes em `GitServiceTest` e `CommitInfoTest`, escritos pelo subagent `junit-test-writer`,
-  com repositórios git reais em `@TempDir`.
+- Testes em `GitServiceTest`, `CommitInfoTest` e `GitExceptionTest`, escritos pelo subagent
+  `junit-test-writer`, com repositórios git reais em `@TempDir`.
 
 ### Decisões
 - **Chamar o executável `git` em vez de usar uma biblioteca (JGit)**
@@ -54,18 +54,24 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
   - Por quê: o diff precisa sair sempre no mesmo formato para o `DiffFilter` (PR 6)
     entender. Configurações do aluno como `color.ui=always`, `diff.noprefix` ou um
     programa externo de diff mudariam a saída. Por isso o `git show` sempre recebe
-    `--no-color`, `--no-ext-diff` e `--src-prefix=a/ --dst-prefix=b/`, e todo comando roda
+    `--no-color`, `--no-ext-diff`, `--no-textconv` e `--src-prefix=a/ --dst-prefix=b/`, e todo comando roda
     com `core.quotePath=false` (caminhos com acento sem escape), saída em UTF-8 e
     `log.showSignature=false` (sem linhas de assinatura GPG na mensagem).
-- **Timeout de 10 segundos por comando**
-  - Alternativas consideradas: sem limite.
+- **Prazo único de 10 segundos para a leitura inteira**
+  - Alternativas consideradas: sem limite; 10 segundos por comando (primeira versão).
   - Por quê: um git travado (por exemplo, esperando um lock) não pode prender o terminal do
-    aluno depois do commit. Ler commits locais leva milissegundos, então 10 segundos é
-    folgado.
-- **Ler stdout e stderr em paralelo**
-  - Alternativas consideradas: ler um depois do outro.
+    aluno depois do commit. Com limite por comando, o pior caso somava ~60 s. Agora todos
+    os comandos dividem um só prazo, e a leitura das saídas também respeita esse prazo.
+    Ler commits locais leva milissegundos, então 10 segundos é folgado.
+- **Poucos processos git**
+  - Alternativas consideradas: um comando para cada dado (hash, mensagem, pais).
+  - Por quê: `git show -s --format=%H%n%P%n%B` traz hash, pais e mensagem de uma vez. São
+    4 processos por revisão: duas verificações, cabeçalho e diff.
+- **Ler stdout e stderr em paralelo, em threads virtuais**
+  - Alternativas consideradas: ler um depois do outro; usar o pool comum do Java.
   - Por quê: se o git escreve muito em um dos dois e ninguém lê, o buffer enche e o
-    processo trava. Ler os dois ao mesmo tempo evita isso.
+    processo trava. Ler os dois ao mesmo tempo evita isso. Threads virtuais próprias não
+    ocupam o pool comum com espera de E/S.
 
 ### Processo com IA
 - O PR #3 foi mergeado durante o trabalho. O Claude mudou a base do #4 para a `main`, tirou
@@ -77,6 +83,23 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 - O `junit-test-writer` encontrou dois problemas, corrigidos antes do commit:
   - a mensagem de timeout arredondava para segundos inteiros ("mais de 0 segundos");
   - faltava neutralizar o `log.showSignature`, que mistura linhas de assinatura à mensagem.
+- O `pr-checker` aprovou o PR, mas apontou riscos de o hook travar ou dar mensagens
+  enganosas. O Claude corrigiu tudo antes do push:
+  - limite de 10 s por comando, que somava até ~60 s no pior caso;
+  - leitura das saídas sem limite de tempo;
+  - `textconv` ainda chamava programas externos;
+  - dentro de `.git/` ou num repositório bare, a verificação passava;
+  - o erro de `safe.directory` virava "não é um repositório";
+  - a verificação dependia do formato dos argumentos.
+
+  O `junit-test-writer` atualizou os testes para cobrir esses casos, e os testes deixaram
+  de herdar as variáveis `GIT_DIR`/`GIT_WORK_TREE` do ambiente.
+- O `junit-test-writer` também apontou que o próprio `GitService` herdava `GIT_DIR`,
+  `GIT_WORK_TREE` e `GIT_INDEX_FILE` do ambiente. O git define variáveis assim ao rodar
+  hooks, e com elas o git ignora a pasta informada e pode ler outro repositório. O
+  `GitService` passou a removê-las antes de chamar o git. Não há teste automatizado para
+  isso, porque seria preciso iniciar a JVM com essas variáveis; fica para o teste manual
+  do hook (PR 12).
 - Ficou de fora: testar o caso "git não instalado". Isso exigiria tornar o caminho do
   executável configurável só para o teste, o que não compensa.
 
