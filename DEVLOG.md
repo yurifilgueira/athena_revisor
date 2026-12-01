@@ -7,7 +7,7 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 
 ## 2026-12-01 — Base Maven alinhada ao CLAUDE.md
 
-**PR:** #<a definir> · **Branch:** `chore/maven-setup`
+**PR:** #3 · **Branch:** `chore/maven-setup`
 
 ### O que mudou
 - `pom.xml`:
