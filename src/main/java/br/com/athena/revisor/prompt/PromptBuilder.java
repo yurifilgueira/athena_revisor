@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -52,6 +53,7 @@ public class PromptBuilder {
     }
 
     public Prompt build(String commitMessage, FilteredDiff diff) {
+        Objects.requireNonNull(diff, "O diff filtrado não pode ser nulo.");
         Map<String, String> values = Map.of(
                 "mensagem_do_commit", neutralize(messageOrDefault(commitMessage)),
                 "observacoes", notesAbout(diff),
@@ -98,7 +100,9 @@ public class PromptBuilder {
 
     /** Impede que o diff ou a mensagem "fechem" a marcação e escrevam fora dela. */
     private static String neutralize(String text) {
-        return DELIMITER_TAG.matcher(text).replaceAll("&lt;$1$2&gt;");
+        // Escapa só os sinais < e >: o resto do texto do aluno chega intacto ao LLM.
+        return DELIMITER_TAG.matcher(text).replaceAll(match -> Matcher.quoteReplacement(
+                "&lt;" + match.group().substring(1, match.group().length() - 1) + "&gt;"));
     }
 
     private static String messageOrDefault(String commitMessage) {

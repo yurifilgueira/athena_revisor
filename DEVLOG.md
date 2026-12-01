@@ -50,6 +50,11 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
     `</diff>` (ou variações como `< /diff >`), a marcação é trocada por `&lt;/diff&gt;`, e o
     conteúdo não consegue "sair" do bloco. A regra de segurança está no system, com um
     lembrete depois do diff, porque com diffs longos a instrução inicial fica distante.
+- **Placeholders no formato `{{nome}}`**
+  - Alternativas consideradas: `String.format`/`%s`; `MessageFormat` (`{0}`); `${nome}`.
+  - Por quê: `%s` e `{0}` dependem da posição e quebram com `%` ou `{` no texto. `${nome}`
+    é comum em código Java e shell, então apareceria no diff do aluno. `{{nome}}` tem nome
+    legível no template e é raro em código de iniciante.
 - **Substituição dos placeholders numa passada só**
   - Alternativas consideradas: `String.replace` encadeado.
   - Por quê: com `replace` encadeado, um `{{diff}}` escrito na mensagem do commit seria
@@ -62,7 +67,7 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
     escreve as observações quando há algo a avisar (arquivos ignorados, omitidos, corte).
 
 ### Processo com IA
-- Este PR é empilhado sobre `feat/diff-filter` (#7).
+- Este PR é empilhado sobre `feat/diff-filter` (PR #7 no GitHub, que é o PR 6 do roadmap).
 - O `prompt-evaluator` avaliou a primeira versão dos templates com notas de 1 a 5:
   - tom: 5;
   - clareza, formato JSON, porquê, priorização, mensagem do commit e robustez: 4.
@@ -83,6 +88,9 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 - O `junit-test-writer` apontou duas fraquezas, corrigidas: marcações com variações
   (`</diff >`) passavam sem neutralizar, e placeholders malformados (`{{ diff }}`) não davam
   erro.
+- O `pr-checker` apontou que a neutralização apagava atributos das marcações (`<diff x="1">`
+  virava `&lt;diff&gt;`), mudando o código que o LLM recebe. Agora só `<` e `>` são
+  escapados e o resto do texto fica intacto.
 - Ponto em aberto, levantado pelo `prompt-evaluator`: o prompt exige `por_que_importa` e
   `como_melhorar`, mas o parser aceita uma sugestão só com `problema`. O parser ficou
   tolerante de propósito (PR 3); o printer omite os campos vazios.

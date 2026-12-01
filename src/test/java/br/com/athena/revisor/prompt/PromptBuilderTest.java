@@ -39,7 +39,7 @@ class PromptBuilderTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"resumo", "pontos_positivos", "sugestoes", "para_estudar",
-            "por_que_importa", "como_melhorar"})
+            "por_que_importa", "como_melhorar", "arquivo", "linha", "problema"})
     @DisplayName("o construtor padrão carrega o template do sistema com os campos do JSON")
     void defaultConstructorLoadsSystemTemplateWithJsonFields(String field) {
         // Arrange
