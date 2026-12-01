@@ -35,7 +35,11 @@ Fluxo principal:
    ignorados; diffs muito grandes são truncados com aviso.
 4. O prompt é montado com o diff + a mensagem do commit + as instruções pedagógicas.
 5. O OpenRouter é chamado e retorna o feedback em JSON.
-6. O feedback é exibido no terminal e salvo em `.athena/historico/`.
+6. O feedback é exibido no terminal e salvo em `.athena/historico/` (na raiz do repositório).
+
+O `ReviewService` orquestra os passos 2 a 6; o `Main` só monta as dependências. Enquanto o
+LLM responde, uma animação de espera aparece quando a saída é um terminal (ou quando o hook
+passa `--terminal`). Commits de merge não são revisados.
 
 Estrutura planejada (pacote base `br.com.athena.revisor`):
 
@@ -43,6 +47,7 @@ Estrutura planejada (pacote base `br.com.athena.revisor`):
 src/main/java/br/com/athena/revisor/
   Main.java                 # ponto de entrada; só interpreta argumentos e delega
   git/GitService.java       # leitura do diff e da mensagem do commit
+  git/CommitSource.java     # interface: de onde vem o commit (GitService ou fake nos testes)
   git/CommitInfo.java       # record: hash, mensagem, diff do commit
   git/DiffFilter.java       # remove binários/arquivos gerados, trunca diffs grandes
   git/FilteredDiff.java     # record: diff filtrado + arquivos ignorados/omitidos
@@ -55,6 +60,8 @@ src/main/java/br/com/athena/revisor/
   feedback/FeedbackParser.java
   feedback/FeedbackPrinter.java
   feedback/FeedbackHistory.java # salva cada feedback em .athena/historico/ (.md e .json)
+  review/ReviewService.java # orquestra a revisão de um commit
+  review/WaitingIndicator.java, review/ConsoleSpinner.java # animação de espera
 src/main/resources/prompts/ # templates de prompt (texto, versionados)
 src/test/java/...           # espelha a estrutura de main
 src/test/resources/fixtures/ # diffs de exemplo
@@ -77,7 +84,8 @@ do código depende da interface `LlmClient`.
 
 O commit já aconteceu quando o `post-commit` roda. Qualquer erro do revisor (sem chave,
 sem internet, API fora do ar) deve gerar só um aviso curto e sair com código 0.
-O `Main` captura todas as exceções no modo `review`.
+O `Main` captura todas as exceções (`Throwable`) no modo `review`, mostra um aviso curto e
+sempre devolve 0.
 
 ## O feedback educacional
 

@@ -5,6 +5,95 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 
 ---
 
+## 2026-12-01 — Comando review de ponta a ponta
+
+**PR:** #<a definir> · **Branch:** `feat/review-command`
+
+### O que mudou
+- `review/ReviewService`: orquestra a revisão de um commit:
+  1. lê o commit (`CommitSource`);
+  2. pula merges;
+  3. filtra o diff e, se não sobrar nada, avisa sem chamar o LLM;
+  4. avisa o aluno se o diff foi reduzido;
+  5. monta o prompt;
+  6. chama o LLM com a animação de espera;
+  7. interpreta a resposta;
+  8. exibe o feedback e salva no histórico.
+- `review/WaitingIndicator` e `review/ConsoleSpinner`: animação de espera no terminal (um
+  caractere girando e os segundos decorridos). Fora de um terminal, só a mensagem aparece.
+- `git/CommitSource`: interface implementada pelo `GitService`. `GitService` ganhou
+  `repositoryRoot()`.
+- `Main` reescrito:
+  - `run(args, out, env, pasta)` devolve o código de saída, e o `main` chama
+    `System.exit` com ele;
+  - o comando `review` monta as dependências e captura **qualquer** `Throwable`,
+    mostrando um aviso curto e saindo com 0;
+  - a opção `--terminal` liga a animação e as cores;
+  - `install` responde "ainda não disponível" até o PR 11.
+- `CLAUDE.md`: fluxo, estrutura e regra do hook atualizados.
+- `docs/ROADMAP.md`: dúvida 10 marcada como "proposto".
+- Testes de `ReviewService`, `ConsoleSpinner`, `Main` e `GitService.repositoryRoot`,
+  escritos pelo subagent `junit-test-writer`.
+
+### Decisões
+- **`ReviewService` separado do `Main`**
+  - Alternativas consideradas: orquestrar no próprio `Main`.
+  - Por quê: o `CLAUDE.md` proíbe lógica de negócio no `Main`. O serviço recebe tudo pelo
+    construtor e é testado com um commit fake e o `FakeLlmClient`, sem git e sem rede.
+- **`CommitSource` como interface** (decisão em aberto do PR 10 no roadmap)
+  - Alternativas consideradas: repositório git real em `@TempDir` nos testes do serviço.
+  - Por quê: o `GitService` já é testado com git real. No serviço, o que importa é o fluxo,
+    e um commit fake deixa cada cenário (merge, diff vazio, primeiro commit) em uma linha.
+- **O `ReviewService` lança, o `Main` captura**
+  - Alternativas consideradas: o serviço tratar os erros sozinho.
+  - Por quê: assim existe um único ponto que garante a regra "o hook nunca quebra o
+    commit": o `Main` captura `Throwable`, e não só `Exception`, e sempre devolve 0. A
+    única exceção tratada no serviço é a falha ao salvar o histórico, porque nesse momento
+    o feedback já foi exibido.
+- **Animação de espera** (pedido do autor: hook síncrono com animação)
+  - Alternativas consideradas: spinner com caracteres Unicode (⠋⠙⠹); barra de progresso.
+  - Por quê: os caracteres ASCII `|/-\` funcionam em qualquer terminal, inclusive no
+    Windows. Os segundos decorridos mostram que o programa não travou. Não há progresso
+    real para mostrar numa barra.
+  - A animação só aparece em terminal. O git roda o hook com a saída redirecionada e sem
+    stdin, então a detecção da JVM falha ali. Por isso existe a opção `--terminal`, que o
+    script do hook (PR 11) passa quando `[ -t 2 ]`.
+- **Pular commits de merge; revisar `--amend`** (dúvida 10, proposta do Claude)
+  - Alternativas consideradas: revisar o merge inteiro; pular também os `--amend`.
+  - Por quê: o conteúdo de um merge já foi revisado commit a commit na branch de origem, e
+    revisá-lo de novo gastaria uma chamada com um diff grande. Um `--amend` é um commit
+    novo, que o aluno corrigiu, então merece feedback.
+- **Avisar o aluno quando o diff foi reduzido** (decisão em aberto do PR 10)
+  - Alternativas consideradas: avisar só o LLM.
+  - Por quê: sem o aviso, o aluno acharia que o commit inteiro foi revisado. O aviso também
+    ensina que commits menores recebem revisões melhores.
+- **Histórico na raiz do repositório**
+  - Por quê: o `review` manual pode rodar de uma subpasta. O `Main` usa
+    `GitService.repositoryRoot()` para salvar sempre em `<raiz>/.athena/historico/`.
+- **`HttpClient` com `connectTimeout` de 10 s** (sugestão do `pr-checker` no PR 8).
+
+### Processo com IA
+- Este PR é empilhado sobre `feat/openrouter-client` (PR #10 no GitHub). O Claude decidiu
+  **parar aqui** e esperar a revisão do autor antes do PR 11. Este é o primeiro PR que liga
+  todas as peças, chama o LLM de verdade e mexe na regra crítica do hook.
+- Teste manual com o jar (`./mvnw package` e `java -jar target/athena-revisor.jar review`):
+  - sem `OPENROUTER_API_KEY`, rodando de uma subpasta: aviso curto, código 0;
+  - fora de um repositório: aviso curto, código 0;
+  - comando desconhecido: uso, código 1.
+- O texto final do aviso mudou de "O commit foi registrado normalmente" para "Se você
+  acabou de fazer um commit, ele foi registrado normalmente", porque o `review` também
+  roda manualmente, sem um commit acabado de fazer.
+- Ainda não houve chamada real ao OpenRouter: isso exige a chave do autor. O roteiro para o
+  autor testar está na descrição do PR.
+
+### Próximos passos
+- O autor testar com a chave real e revisar o PR.
+- PR 11 (`feat/install-command`): o script do hook passa `--terminal` quando `[ -t 2 ]`,
+  encadeia um hook existente e pergunta sobre o `.gitignore`.
+- Rodar o `prompt-evaluator` com os primeiros feedbacks reais em `.athena/historico/`.
+
+---
+
 ## 2026-12-01 — Cliente do OpenRouter
 
 **PR:** #10 · **Branch:** `feat/openrouter-client`
