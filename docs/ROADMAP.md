@@ -355,4 +355,4 @@ Precisam de resposta antes do PR indicado.
 | 9 | **Limite do tamanho do diff?** | 6 | Algo em torno de 20 mil caracteres. |
 | 10 | **Commits de merge e `--amend`** também disparam o hook: revisar ou pular? | 5 / 10 | — |
 | 11 | **Sistemas suportados:** só Linux/macOS, ou também Windows (Git Bash)? | 11 | — |
-| 12 | **Cores no terminal?** | 4 | — |
+| 12 | **Cores no terminal?** | 4 | **Proposto (PR 4):** cores ANSI ligadas/desligadas por quem cria o printer; o `Main` liga só em terminal e sem `NO_COLOR` (PR 10). Aguardando revisão do autor. |
