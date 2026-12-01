@@ -7,7 +7,7 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 
 ## 2026-12-01 — Modelo do feedback e parser da resposta do LLM
 
-**PR:** #<a definir> · **Branch:** `feat/feedback-model`
+**PR:** #4 · **Branch:** `feat/feedback-model`
 
 ### O que mudou
 - Pacote `br.com.athena.revisor.feedback`:
