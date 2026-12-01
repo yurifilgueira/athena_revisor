@@ -16,7 +16,8 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
   - `Suggestion` (record): `file`, `line`, `problem`, `whyItMatters`, `howToImprove`.
   - `FeedbackParser`: converte o texto devolvido pelo LLM em `Feedback`.
   - `FeedbackParseException`: erro com mensagem clara em português.
-- Testes `FeedbackParserTest` e `FeedbackTest`, escritos pelo subagent `junit-test-writer`.
+- Testes `FeedbackParserTest`, `FeedbackTest`, `SuggestionTest` e `FeedbackParseExceptionTest`,
+  escritos pelo subagent `junit-test-writer`.
 
 ### Decisões
 - **Campos do JSON em português, componentes dos records em inglês**
@@ -72,6 +73,9 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 - Limitação conhecida, registrada e não corrigida: se o LLM escrever `{` ou `}` no texto em
   volta do JSON, o recorte do primeiro `{` ao último `}` pega lixo e o resultado vira "JSON
   inválido". Só vale a pena tratar isso se acontecer na prática.
+- Tolerância conhecida, aceita de propósito: um array com um único objeto
+  (`[{"resumo": "..."}]`) é lido como esse objeto, porque o recorte descarta os colchetes.
+  O conteúdo é o esperado, então não há motivo para rejeitar.
 
 ### Próximos passos
 - PR 4 (`feat/feedback-printer`): exibir o `Feedback` no terminal.

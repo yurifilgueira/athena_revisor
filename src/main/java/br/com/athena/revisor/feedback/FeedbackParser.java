@@ -43,6 +43,7 @@ public class FeedbackParser {
         String json = extractJsonObject(llmResponse);
         try {
             JsonNode root = mapper.readTree(json);
+            // Proteção: o recorte sempre começa em '{', então o Jackson lê um objeto ou falha antes.
             if (root == null || !root.isObject()) {
                 throw new FeedbackParseException("A resposta do LLM não é um objeto JSON.");
             }
