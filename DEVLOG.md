@@ -27,6 +27,8 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
     as dependências (o `Main`, no PR 10). O printer só obedece, o que facilita testar.
     Proposta para o PR 10: ligar as cores só quando a saída é um terminal e a variável
     `NO_COLOR` não está definida (convenção de <https://no-color.org>).
+    Isso não é a "configuração de cores" que o roadmap deixou fora do escopo: o aluno
+    continua sem poder escolher cores ou temas, só existe o liga/desliga interno.
 - **Sem emojis**
   - Alternativas consideradas: ✅/💡/📚 nos títulos.
   - Por quê: nem todo terminal (principalmente no Windows) mostra emojis direito. Títulos em
@@ -43,6 +45,7 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
     para o aluno isso é uma informação útil (e encorajadora).
 
 ### Processo com IA
+- A dúvida 12 do roadmap foi marcada como "proposto", aguardando a revisão do autor.
 - Este PR é empilhado sobre `feat/feedback-model` (#4). As decisões em aberto do PR 4 do
   roadmap (cores, largura, emojis; dúvida 12) foram tomadas pelo Claude e ficam aqui para o
   autor revisar.
