@@ -5,6 +5,55 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 
 ---
 
+## 2026-12-01 — Exibição do feedback no terminal
+
+**PR:** #<a definir> · **Branch:** `feat/feedback-printer`
+
+### O que mudou
+- `feedback/FeedbackPrinter`: recebe um `PrintStream` e um `boolean useColors` no
+  construtor. Imprime as seções do feedback nesta ordem: título, "Resumo", "Pontos
+  positivos", "Sugestões" e "Para estudar".
+  - Cada sugestão é numerada, com o local (`arquivo:linha`, só o arquivo, ou "Geral (commit
+    como um todo)" quando não há arquivo) e os detalhes "Problema", "Por que importa" e
+    "Como melhorar".
+- Testes em `FeedbackPrinterTest`, escritos pelo subagent `junit-test-writer`.
+
+### Decisões
+- **Cores ANSI opcionais, decididas por quem cria o printer**
+  - Alternativas consideradas: sempre coloridas; nunca coloridas; o próprio printer
+    detectar o terminal.
+  - Por quê: cores ajudam a separar as seções, mas viram lixo (`\u001B[1m`) quando a saída
+    é redirecionada para um arquivo. Detectar o terminal é responsabilidade de quem monta
+    as dependências (o `Main`, no PR 10). O printer só obedece, o que facilita testar.
+    Proposta para o PR 10: ligar as cores só quando a saída é um terminal e a variável
+    `NO_COLOR` não está definida (convenção de <https://no-color.org>).
+- **Sem emojis**
+  - Alternativas consideradas: ✅/💡/📚 nos títulos.
+  - Por quê: nem todo terminal (principalmente no Windows) mostra emojis direito. Títulos em
+    texto funcionam em qualquer lugar.
+- **Sem quebra de linha manual**
+  - Alternativas consideradas: quebrar o texto em 80 colunas.
+  - Por quê: o terminal já quebra as linhas, e a largura real dele não é conhecida. O
+    printer só alinha as linhas seguintes de um texto com várias linhas ao recuo da
+    primeira.
+- **Seções vazias**
+  - Alternativas consideradas: mostrar todas as seções sempre.
+  - Por quê: "Pontos positivos" e "Para estudar" vazias são omitidas, para não poluir a
+    saída. "Sugestões" vazia mostra "Nenhuma sugestão desta vez. Bom trabalho!", porque
+    para o aluno isso é uma informação útil (e encorajadora).
+
+### Processo com IA
+- Este PR é empilhado sobre `feat/feedback-model` (#4). As decisões em aberto do PR 4 do
+  roadmap (cores, largura, emojis; dúvida 12) foram tomadas pelo Claude e ficam aqui para o
+  autor revisar.
+- Antes de pedir os testes, o Claude percebeu que um `Feedback` montado à mão com `summary`
+  nulo causaria `NullPointerException` e protegeu o printer contra isso.
+
+### Próximos passos
+- PR 5 (`feat/git-service`): ler o commit atual.
+
+---
+
 ## 2026-12-01 — Modelo do feedback e parser da resposta do LLM
 
 **PR:** #4 · **Branch:** `feat/feedback-model`
