@@ -68,9 +68,18 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
   - Por quê: sem o aviso, o aluno acharia que o commit inteiro foi revisado. O aviso também
     ensina que commits menores recebem revisões melhores.
 - **Histórico na raiz do repositório**
+  - Alternativas consideradas: salvar na pasta atual.
   - Por quê: o `review` manual pode rodar de uma subpasta. O `Main` usa
     `GitService.repositoryRoot()` para salvar sempre em `<raiz>/.athena/historico/`.
-- **`HttpClient` com `connectTimeout` de 10 s** (sugestão do `pr-checker` no PR 8).
+- **`HttpClient` com `connectTimeout` de 10 s** (sugestão do `pr-checker` no PR 8)
+  - Alternativas consideradas: só o timeout da requisição (60 s).
+  - Por quê: sem internet ou com DNS travado, o aluno descobre em 10 s, e não em 60 s.
+- **Aviso mostra só mensagens do projeto**
+  - Alternativas consideradas: mostrar a mensagem de qualquer exceção.
+  - Por quê: as exceções do projeto (`GitException`, `LlmException`...) têm texto escrito
+    para o aluno. Erros inesperados (`NullPointerException`...) mostram só o tipo, sem
+    detalhes técnicos que confundem um iniciante. A mensagem do git é cortada na primeira
+    linha.
 
 ### Processo com IA
 - Este PR é empilhado sobre `feat/openrouter-client` (PR #10 no GitHub). O Claude decidiu
@@ -83,6 +92,11 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 - O texto final do aviso mudou de "O commit foi registrado normalmente" para "Se você
   acabou de fazer um commit, ele foi registrado normalmente", porque o `review` também
   roda manualmente, sem um commit acabado de fazer.
+- O `pr-checker` conferiu todos os caminhos do `review` (inclusive sem git no PATH) e
+  aprovou o PR. Ele achou um caso que o Java não alcança: se a pasta de trabalho for
+  apagada, a JVM falha antes do `Main` e sai com código 1. O mesmo vale para `java` ausente.
+  Os dois são cobertos pelo `|| true` do script do hook, no PR 11. Por sugestão dele, o
+  aviso passou a mostrar só mensagens do projeto, com o erro do git em uma linha.
 - Ainda não houve chamada real ao OpenRouter: isso exige a chave do autor. O roteiro para o
   autor testar está na descrição do PR.
 

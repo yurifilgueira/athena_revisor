@@ -9,13 +9,18 @@ import java.util.Arrays;
 import java.util.Map;
 
 import br.com.athena.revisor.feedback.FeedbackHistory;
+import br.com.athena.revisor.feedback.FeedbackHistoryException;
+import br.com.athena.revisor.feedback.FeedbackParseException;
 import br.com.athena.revisor.feedback.FeedbackParser;
 import br.com.athena.revisor.feedback.FeedbackPrinter;
 import br.com.athena.revisor.git.DiffFilter;
+import br.com.athena.revisor.git.GitException;
 import br.com.athena.revisor.git.GitService;
+import br.com.athena.revisor.llm.LlmException;
 import br.com.athena.revisor.llm.OpenRouterClient;
 import br.com.athena.revisor.llm.OpenRouterConfig;
 import br.com.athena.revisor.prompt.PromptBuilder;
+import br.com.athena.revisor.prompt.PromptTemplateException;
 import br.com.athena.revisor.review.ConsoleSpinner;
 import br.com.athena.revisor.review.ReviewService;
 
@@ -99,11 +104,16 @@ public class Main {
                 out);
     }
 
-    /** Erros esperados têm mensagem própria; os inesperados mostram só o tipo. */
+    /**
+     * Erros esperados do projeto têm mensagem escrita para o aluno; os inesperados mostram
+     * só o tipo, sem detalhes técnicos.
+     */
     private static String describe(Throwable e) {
-        String message = e.getMessage();
-        if (e instanceof RuntimeException && message != null && !message.isBlank()) {
-            return message;
+        boolean expected = e instanceof GitException || e instanceof LlmException
+                || e instanceof FeedbackParseException || e instanceof FeedbackHistoryException
+                || e instanceof PromptTemplateException;
+        if (expected && e.getMessage() != null && !e.getMessage().isBlank()) {
+            return e.getMessage();
         }
         return "erro inesperado (" + e.getClass().getSimpleName() + ").";
     }

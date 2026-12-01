@@ -118,7 +118,8 @@ public class GitService implements CommitSource {
     }
 
     private static String gitDetails(Result result) {
-        String error = result.error().strip();
+        // Só a primeira linha: o aviso no terminal do aluno precisa ser curto.
+        String error = result.error().strip().lines().findFirst().orElse("").strip();
         return error.isEmpty() ? "" : " Mensagem do git: " + error;
     }
 
