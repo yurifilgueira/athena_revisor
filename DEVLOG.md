@@ -7,7 +7,7 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 
 ## 2026-12-01 — Templates de prompt e PromptBuilder
 
-**PR:** #<a definir> · **Branch:** `feat/prompt-builder`
+**PR:** #8 · **Branch:** `feat/prompt-builder`
 
 ### O que mudou
 - `src/main/resources/prompts/system.md`: instruções fixas para o LLM:
