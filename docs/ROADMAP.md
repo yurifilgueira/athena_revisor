@@ -24,9 +24,9 @@ O esqueleto do projeto foi criado no commit `64f9c4e`. Comparado com o `CLAUDE.m
 | 3 | JUnit 6 | nenhuma dependência de teste, sem `src/test/`, surefire sem versão fixada | JUnit 6 (Jupiter), testes em `src/test` |
 | 4 | Jackson | ausente | Jackson para ler e escrever JSON |
 | 5 | Pacote | `br.com.athena` (onde está o `Main.java`) | `br.com.athena.revisor` |
-| 6 | `Main` | `static void main()` sem `String[] args` e não público (*instance main*, que só existe a partir do Java 25) | precisa receber os comandos `install` e `review`; não compila em Java 21 |
+| 6 | `Main` | `static void main()` sem `String[] args` e não público (*main* simplificado, JEP 512: definitivo no Java 25, *preview* no 21) | precisa receber os comandos `install` e `review`; não compila em Java 21 sem `--enable-preview` |
 | 7 | Jar executável | sem plugin shade/assembly e sem `Main-Class` no manifesto; o jar se chamaria `athena_revisor-1.0-SNAPSHOT.jar` | `target/athena-revisor.jar` com as dependências dentro |
-| 8 | Maven | `mvn` fora do PATH da máquina de desenvolvimento; sem Maven Wrapper (a pasta `.mvn/` existe vazia, e o `.gitignore` já prevê o `maven-wrapper.jar`) | os comandos documentados usam `mvn` |
+| 8 | Maven | `mvn` fora do PATH da máquina de desenvolvimento; sem Maven Wrapper (existe uma pasta `.mvn/` vazia só na cópia local, não versionada; o `.gitignore` já prevê o `maven-wrapper.jar`) | os comandos documentados usam `mvn` |
 | 9 | `.gitignore` | sem `.env` e sem `.athena/` | a chave fica em `.env`, que nunca pode ir para o repositório |
 | 10 | `.idea/` | 4 arquivos versionados; `misc.xml` fixa o JDK 25 | o CLAUDE.md não fala de IDE; arquivos de IDE costumam ficar fora do repositório |
 | 11 | Pastas planejadas | não existem `src/main/resources/prompts/`, `src/test/resources/fixtures/` nem `.env.example` | esperado: elas nascem nos PRs deste roadmap |

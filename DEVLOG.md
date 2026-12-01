@@ -21,11 +21,13 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
     `1.0-SNAPSHOT`, `maven.compiler.source/target` 25 e codificação UTF-8. Não tem
     dependências nem plugins.
   - `src/main/java/br/com/athena/Main.java` com um `static void main()` vazio, no estilo
-    de *instance main* do Java 25 (sem `String[] args`).
+    de *main* simplificado (JEP 512: definitivo no Java 25, *preview* no 21), sem
+    `String[] args`.
   - `.gitignore` no modelo do IntelliJ (Maven, IntelliJ, Eclipse, NetBeans, VS Code, macOS).
   - `.idea/` parcialmente versionado (`.gitignore`, `encodings.xml`, `misc.xml` com
     `JDK_25`, `vcs.xml`).
-  - Pasta `.mvn/` vazia (sem Maven Wrapper).
+  - Sem Maven Wrapper. Existe uma pasta `.mvn/` vazia só na cópia local, que não é
+    versionada (o git não guarda pastas vazias).
   - Ainda não existe `src/test/`.
 - Divergências encontradas em relação ao `CLAUDE.md`. A lista completa está na seção 1 do
   roadmap; nada foi corrigido neste PR.
@@ -74,6 +76,10 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
   dois PRs mexem no topo do DEVLOG. O autor pediu para conferir: o PR #1 já estava
   mergeado, então a branch partiu da `main` atualizada.
 - O plano foi aprovado pelo autor sem alterações.
+- O `pr-checker` apontou um erro bloqueante na primeira versão desta entrada: a pasta
+  `.mvn/` vazia foi listada como parte do commit `64f9c4e`, mas o git não versiona pastas
+  vazias. Também pediu mais precisão sobre o *main* simplificado, que já existia como
+  *preview* no Java 21. As duas coisas foram corrigidas aqui e no roadmap.
 - O Claude incluiu recomendações para algumas dúvidas (Java 21, Jackson 3, wrapper, tirar
   o `.idea/`, encadear hooks existentes). São só sugestões: a decisão é do autor.
 
