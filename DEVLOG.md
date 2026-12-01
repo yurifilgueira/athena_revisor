@@ -5,6 +5,83 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 
 ---
 
+## 2026-12-01 — Cliente do OpenRouter
+
+**PR:** #<a definir> · **Branch:** `feat/openrouter-client`
+
+### O que mudou
+- Pacote `br.com.athena.revisor.llm`:
+  - `LlmClient` (interface): `complete(systemMessage, userMessage)` e `model()`.
+  - `OpenRouterConfig` (record): lê `OPENROUTER_API_KEY` (obrigatória) e
+    `OPENROUTER_MODEL` (opcional) de um `Map` de variáveis. Tem o modelo padrão, o
+    endpoint e o timeout. O `toString()` esconde a chave.
+  - `OpenRouterClient`: chama `https://openrouter.ai/api/v1/chat/completions` com o
+    `HttpClient` da JDK e devolve o texto da resposta.
+  - Exceções: `LlmException` (base) e as subclasses `MissingApiKeyException`,
+    `LlmTimeoutException`, `LlmConnectionException`, `LlmHttpException` (com o código HTTP)
+    e `LlmResponseException`.
+- Testes com um servidor HTTP local da JDK e um `FakeLlmClient` reutilizável em `src/test`,
+  escritos pelo subagent `junit-test-writer`.
+
+### Decisões
+- **Modelo padrão `google/gemma-4-31b-it:free`** (dúvida 6: o autor pediu um modelo
+  gratuito durante os testes e, depois, um barato e bom)
+  - Alternativas consideradas: os outros 10 modelos `:free` da lista pública do OpenRouter
+    consultada em 2026-12-01 (por exemplo, os da NVIDIA e da Baidu).
+  - Por quê: vem de um provedor conhecido, lida bem com português, aceita
+    `response_format` e tem contexto de sobra para o diff de até 20 mil caracteres.
+    Modelos gratuitos têm limite de uso e saem da lista com o tempo. Por isso o padrão
+    fica num único lugar (`OpenRouterConfig.DEFAULT_MODEL`), e `OPENROUTER_MODEL` troca o
+    modelo sem mudar o código.
+- **Variáveis lidas de um `Map` injetado**
+  - Alternativas consideradas: chamar `System.getenv()` dentro da classe.
+  - Por quê: o teste passa um mapa pronto e consegue simular "sem chave" mesmo numa
+    máquina que tenha a chave definida. O `Main` passa `System.getenv()`.
+- **`response_format: json_object`**
+  - Alternativas consideradas: confiar só no prompt.
+  - Por quê: os modelos que aceitam o parâmetro passam a devolver JSON válido. Os que não
+    aceitam ignoram, e o `FeedbackParser` já tolera JSON dentro de markdown.
+- **Timeout de 60 segundos**
+  - Alternativas consideradas: 30 s; sem limite.
+  - Por quê: modelos gratuitos podem demorar, e o hook é síncrono (com animação, PR 10).
+    60 s é o máximo razoável para o aluno esperar no terminal.
+- **Uma exceção por tipo de falha, com mensagem para o aluno**
+  - Alternativas consideradas: uma exceção genérica com o código HTTP.
+  - Por quê: o `review` (PR 10) mostra um aviso curto. Cada caso tem um texto que diz o que
+    fazer: conferir a chave, esperar o limite de uso, verificar a internet...
+- **A chave nunca aparece em mensagens**
+  - Por quê: regra do `CLAUDE.md`. O `toString()` da configuração esconde a chave, e as
+    mensagens de erro do servidor passam por um filtro que troca a chave por `***`.
+- **Cabeçalho `X-Title: Athena Revisor`, sem `HTTP-Referer`**
+  - Alternativas consideradas: enviar os dois cabeçalhos opcionais do OpenRouter.
+  - Por quê: o `X-Title` identifica o aplicativo no painel do OpenRouter sem dados pessoais.
+    O `HTTP-Referer` exigiria uma URL (por exemplo, a do repositório), o que expõe
+    informação do usuário sem necessidade.
+- **Sem nova tentativa (*retry*)**
+  - Por quê: num hook síncrono, tentar de novo dobra a espera. Uma falha vira só um aviso,
+    e o aluno pode rodar `review` manualmente depois.
+
+### Processo com IA
+- Para escolher o modelo, o Claude consultou a lista pública de modelos do OpenRouter
+  (`GET /api/v1/models`, sem chave e sem enviar dados do projeto) e filtrou os gratuitos.
+- **Erro encontrado:** o `CLAUDE.md` pede para documentar variáveis novas em
+  `.env.example`, mas a regra `Read(./.env.*)` do `.claude/settings.json` também cobre esse
+  arquivo, e o Claude foi bloqueado ao tentar criá-lo. O Claude não contornou a regra: o
+  conteúdo proposto foi entregue ao autor, que decide entre criar o arquivo ou ajustar a
+  regra.
+- Este PR é empilhado sobre `feat/feedback-history` (PR #9 no GitHub).
+- O `junit-test-writer` apontou duas falhas, corrigidas:
+  - a mensagem de timeout mostrava "0 segundos" para limites menores que 1 s;
+  - o construtor do `OpenRouterConfig` aceitava chave ou modelo nulos, o que causava
+    `NullPointerException` ao limpar a chave das mensagens. Agora ele valida os campos.
+
+### Próximos passos
+- Criar o `.env.example` (autor) ou liberar o arquivo na regra de permissão.
+- PR 10 (`feat/review-command`): ligar tudo no `ReviewService`, com a animação de espera.
+- Rodar o `prompt-evaluator` de novo com feedbacks reais em `.athena/historico/`.
+
+---
+
 ## 2026-12-01 — Histórico de feedbacks em Markdown e JSON
 
 **PR:** #9 · **Branch:** `feat/feedback-history`
