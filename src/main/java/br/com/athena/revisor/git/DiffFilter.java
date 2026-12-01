@@ -148,7 +148,9 @@ public class DiffFilter {
 
         /**
          * Caminho do arquivo, na ordem de confiabilidade: "+++ b/" (estado novo),
-         * "--- a/" (arquivo apagado), "rename to", e por fim o cabeçalho "diff --git".
+         * "--- a/" (arquivo apagado), "rename to"/"copy to", e por fim o cabeçalho
+         * "diff --git". Limitação: nomes com TAB, aspas ou barra invertida, que o git ainda
+         * põe entre aspas, saem com as aspas.
          */
         private static String pathOf(List<String> lines) {
             for (String line : lines) {
@@ -162,6 +164,9 @@ public class DiffFilter {
                 }
                 if (line.startsWith("rename to ")) {
                     return line.substring("rename to ".length());
+                }
+                if (line.startsWith("copy to ")) {
+                    return line.substring("copy to ".length());
                 }
             }
             return pathFromHeader(lines.getFirst());
