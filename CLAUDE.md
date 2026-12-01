@@ -134,18 +134,23 @@ Nenhuma alteração entra direto na `main`. Para cada tarefa:
 2. Criar uma branch com prefixo pelo tipo de mudança:
    `feat/`, `fix/`, `test/`, `refactor/`, `docs/`, `chore/` (ex.: `feat/openrouter-client`).
 3. Implementar, com testes, e rodar `mvn test`.
+   - Usar o subagent `junit-test-writer` para os testes de toda classe nova ou alterada.
+   - Usar o subagent `prompt-evaluator` quando templates de prompt mudarem
+     (`src/main/resources/prompts/`).
 4. Registrar a entrada no `DEVLOG.md` (ver seção abaixo) **na mesma branch**.
 5. Fazer commits pequenos, com mensagens **em inglês**, no imperativo, primeira linha com
    até ~72 caracteres (ex.: `Add binary file filter to diff`). Se precisar de detalhes,
    deixar uma linha em branco e explicar no corpo, também em inglês.
-6. Enviar a branch e abrir o PR com o GitHub CLI:
+6. Rodar o subagent `pr-checker` antes de todo push e corrigir os problemas bloqueantes
+   que ele apontar.
+7. Enviar a branch e abrir o PR com o GitHub CLI:
    ```bash
    git push -u origin <branch>
    gh pr create --base main --title "<título>" --body "<descrição>"
    ```
-7. Depois de abrir, adicionar o número do PR na entrada do `DEVLOG.md` (commit extra na
+8. Depois de abrir, adicionar o número do PR na entrada do `DEVLOG.md` (commit extra na
    mesma branch) e informar o link do PR ao usuário.
-8. **Parar e aguardar a revisão.** Nunca fazer merge do PR; quem aprova e faz o merge é o
+9. **Parar e aguardar a revisão.** Nunca fazer merge do PR; quem aprova e faz o merge é o
    usuário. Se o usuário pedir mudanças, aplicar na mesma branch e atualizar o DEVLOG.
 
 Um PR por tarefa. Se a tarefa ficar grande demais, propor dividir em PRs menores.
@@ -170,6 +175,7 @@ Corpo do PR (em português):
 
 ## Checklist
 - [ ] `mvn test` passando
+- [ ] `pr-checker` sem problemas bloqueantes
 - [ ] DEVLOG.md atualizado
 - [ ] CLAUDE.md atualizado (se alguma decisão de arquitetura mudou)
 ```
