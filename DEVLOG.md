@@ -5,6 +5,94 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 
 ---
 
+## 2026-12-01 — Base Maven alinhada ao CLAUDE.md
+
+**PR:** #3 · **Branch:** `chore/maven-setup`
+
+### O que mudou
+- `pom.xml`:
+  - `maven.compiler.release` 25 no lugar de `source`/`target`;
+  - JUnit 6.0.3 via `junit-bom` (`junit-jupiter`, escopo `test`);
+  - Jackson 3.1.5 (`tools.jackson.core:jackson-databind`);
+  - `maven-compiler-plugin` 3.16.0 e `maven-surefire-plugin` 3.6.0 com versão fixada;
+  - `maven-shade-plugin` 3.6.0 gerando `target/athena-revisor.jar` (`finalName`) com
+    `Main-Class` no manifesto e as dependências dentro;
+  - versões centralizadas em `<properties>`.
+- Maven Wrapper 3.3.4 (`mvnw`, `mvnw.cmd`, `.mvn/wrapper/maven-wrapper.properties`),
+  apontando para o Maven 3.10.0.
+- `Main` movida de `br.com.athena` para `br.com.athena.revisor`. Agora tem
+  `public static void main(String[] args)`, que delega para `run(args, out)`. Por enquanto
+  só imprime a mensagem de uso; os comandos `install` e `review` vêm nos próximos PRs.
+- `MainTest`: primeiro teste do projeto, escrito pelo subagent `junit-test-writer`.
+- `.gitignore`: ignora `.idea/` inteiro, `.env`/`.env.*` (exceto `.env.example`) e
+  `.athena/`. Os arquivos de `.idea/` saíram do repositório (continuam no disco).
+- `CLAUDE.md`:
+  - Stack: Java 25, Jackson 3, Maven pelo wrapper;
+  - comandos trocados de `mvn` para `./mvnw`;
+  - novas linhas em "Decisões registradas".
+- Subagents `junit-test-writer` e `pr-checker`: `mvn test` trocado por `./mvnw test`.
+- `docs/ROADMAP.md`: as dúvidas 1 a 4 foram marcadas como decididas.
+
+### Decisões
+- **Java 25 em vez de 21**
+  - Alternativas consideradas: `release` 21 compilando com o JDK 25 (recomendação do
+    Claude no roadmap).
+  - Por quê: decisão do autor. O 25 é LTS e é o JDK usado no desenvolvimento. Consequência:
+    quem for usar o revisor precisa de Java 25 ou mais novo para rodar o jar. O `CLAUDE.md`
+    foi atualizado.
+- **Jackson 3 em vez de 2**
+  - Alternativas consideradas: Jackson 2 (`com.fasterxml.jackson`), ainda muito usado.
+  - Por quê: decisão do autor. É a linha atual da biblioteca e as exceções são não
+    checadas (`JacksonException`), o que simplifica o código. Atenção: o pacote é
+    `tools.jackson`, e exemplos antigos da internet usam `com.fasterxml`.
+- **Maven Wrapper versionado**
+  - Alternativas consideradas: exigir o Maven instalado.
+  - Por quê: decisão do autor. O `mvn` nem estava no PATH da máquina de desenvolvimento.
+    Com o wrapper, `./mvnw` baixa a versão certa do Maven sozinho. Usamos o tipo
+    `only-script`, sem o `maven-wrapper.jar` binário no repositório.
+- **`.idea/` fora do repositório**
+  - Alternativas consideradas: manter os 4 arquivos versionados.
+  - Por quê: decisão do autor. São configurações pessoais da IDE (o `misc.xml` fixava o
+    JDK local) e não fazem parte do projeto.
+- **`maven-shade-plugin` para o jar executável**
+  - Alternativas consideradas: `maven-assembly-plugin` (`jar-with-dependencies`).
+  - Por quê: o shade gera um jar só, com o nome final controlado por `finalName`, e junta
+    os arquivos `META-INF/services` das dependências. As assinaturas (`*.SF`, `*.DSA`,
+    `*.RSA`) são removidas para o jar não ser rejeitado, e o manifesto das dependências
+    é descartado: vale o gerado pelo shade.
+- **`Main.run(args, out)` separado do `main`**
+  - Alternativas consideradas: imprimir direto em `System.out` dentro do `main`.
+  - Por quê: o teste passa um `PrintStream` próprio e confere a saída sem mexer no
+    `System.out` global. O PR 10 vai usar o mesmo método para devolver o código de saída.
+- **`.env` no `.gitignore` já neste PR**
+  - Alternativas consideradas: esperar o PR do OpenRouter, que cria o `.env.example`.
+  - Por quê: a chave da API não pode ir para o repositório nem por acidente, então é mais
+    seguro ignorar o `.env` antes de alguém criá-lo.
+
+### Processo com IA
+- O autor respondeu às dúvidas 1 a 4 do roadmap: manter o Java 25, usar o Jackson 3, adotar
+  o wrapper e retirar o `.idea/`. Na dúvida 1, ele não seguiu a recomendação do Claude
+  (Java 21).
+- O Claude conferiu que o PR #2 estava mergeado antes de criar a branch.
+- O wrapper foi gerado com a distribuição do Maven que já estava no cache local, já que o
+  `mvn` não estava no PATH.
+- Os testes do `Main` foram escritos pelo subagent `junit-test-writer`, como manda o fluxo.
+- Erro encontrado: a remoção do `.idea/` não entrou no commit que deveria. O
+  `git commit -- <caminhos>` (usado para deixar o `.claude/settings.json` de fora) não
+  registra a remoção de arquivos que continuam no disco e estão ignorados. A remoção foi
+  feita num commit separado ("Stop tracking .idea directory"). Por isso o título do commit
+  anterior ("Stop tracking IDE files and ignore .env and .athena") promete mais do que ele
+  faz: ele só altera o `.gitignore`. O `pr-checker` apontou isso como sugestão.
+- O Claude também trocou `mvn test` por `./mvnw test` nos subagents. Isso não estava no
+  roadmap, mas sem a troca eles mandariam rodar um comando que não existe na máquina.
+
+### Próximos passos
+- Ajustar o `.claude/settings.json` (ainda fora do repositório) para permitir
+  `./mvnw test` e `./mvnw package`, no PR extra `chore/claude-settings`.
+- Seguir com os PRs 3, 5, 6 e 8 do roadmap, que agora só dependem desta base.
+
+---
+
 ## 2026-12-01 — Roadmap de implementação e registro da estrutura Maven inicial
 
 **PR:** #2 · **Branch:** `docs/roadmap`

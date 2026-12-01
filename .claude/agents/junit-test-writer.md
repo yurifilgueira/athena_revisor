@@ -23,7 +23,7 @@ Ao receber uma classe para testar:
 6. Use `@TempDir` para arquivos ou repositórios git temporários.
 7. Nunca chame a API real do OpenRouter. Use uma implementação fake de `LlmClient`;
    Mockito só quando um fake não bastar.
-8. Rode `mvn test` e só termine quando tudo passar.
+8. Rode `./mvnw test` e só termine quando tudo passar.
 
 Não altere código de produção. Se um teste revelar um bug ou se a classe for difícil de
 testar, pare e descreva o problema e uma sugestão de correção.
@@ -31,4 +31,4 @@ testar, pare e descreva o problema e uma sugestão de correção.
 Não faça commit, push nem abra PR.
 
 Ao terminar, responda com: testes criados (nome de cada um), casos de falha cobertos,
-resultado do `mvn test` e problemas encontrados no código de produção.
+resultado do `./mvnw test` e problemas encontrados no código de produção.
