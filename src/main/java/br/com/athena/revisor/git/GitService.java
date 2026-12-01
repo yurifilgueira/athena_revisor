@@ -11,9 +11,13 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 /**
  * Lê o commit atual (HEAD) de um repositório git chamando o executável {@code git}.
+ *
+ * <p>Todos os comandos de uma leitura dividem um único prazo ({@link #DEFAULT_TIMEOUT} por
+ * padrão), para que um git travado nunca prenda o terminal do aluno por mais que isso.
  */
 public class GitService {
 
@@ -29,6 +33,15 @@ public class GitService {
             "-c", "i18n.logOutputEncoding=UTF-8",
             "-c", "log.showSignature=false");
 
+    /**
+     * Variáveis que fazem o git ignorar a pasta de trabalho e ler outro repositório. O git
+     * define algumas delas ao rodar hooks; removê-las garante que quem decide o repositório
+     * é sempre {@code workingDirectory}.
+     */
+    private static final List<String> REPOSITORY_ENV_VARS = List.of(
+            "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY",
+            "GIT_ALTERNATE_OBJECT_DIRECTORIES");
+
     private final Path workingDirectory;
     private final Duration timeout;
 
@@ -42,58 +55,60 @@ public class GitService {
     }
 
     public CommitInfo readHeadCommit() {
-        ensureInsideRepository();
-        ensureHasCommits();
+        Deadline deadline = new Deadline(timeout);
+        ensureInsideWorkTree(deadline);
+        ensureHasCommits(deadline);
+        // Linha 1: hash; linha 2: hashes dos pais; restante: mensagem.
+        String[] header = run(deadline, "show", "-s", "--format=%H%n%P%n%B", "HEAD")
+                .split("\n", 3);
         return new CommitInfo(
-                run("rev-parse", "HEAD").output().strip(),
-                run("log", "-1", "--format=%B", "HEAD").output().strip(),
-                readDiff(),
-                parentCount() > 1);
+                header[0].strip(),
+                header.length > 2 ? header[2].strip() : "",
+                readDiff(deadline),
+                header.length > 1 && header[1].strip().contains(" "));
     }
 
-    private void ensureInsideRepository() {
-        if (!run("rev-parse", "--is-inside-work-tree").succeeded()) {
-            throw new GitException("Esta pasta não é um repositório git: " + workingDirectory);
+    private void ensureInsideWorkTree(Deadline deadline) {
+        Result result = execute(deadline, "rev-parse", "--is-inside-work-tree");
+        if (!result.succeeded() || !result.output().strip().equals("true")) {
+            throw new GitException("Esta pasta não é um repositório git: " + workingDirectory
+                    + gitDetails(result));
         }
     }
 
-    private void ensureHasCommits() {
-        if (!run("rev-parse", "--verify", "--quiet", "HEAD").succeeded()) {
+    private void ensureHasCommits(Deadline deadline) {
+        if (!execute(deadline, "rev-parse", "--verify", "--quiet", "HEAD").succeeded()) {
             throw new GitException("O repositório ainda não tem nenhum commit.");
         }
     }
 
     /**
      * Diff do HEAD contra o primeiro pai. No primeiro commit do repositório (sem pai),
-     * {@code --root} faz o git mostrar todos os arquivos como adicionados.
+     * {@code --root} faz o git mostrar todos os arquivos como adicionados. As opções
+     * {@code --no-*} impedem que cores ou programas externos mudem o formato.
      */
-    private String readDiff() {
-        return run("show", "--root", "--format=", "--patch", "--first-parent",
-                "--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/",
-                "HEAD").output();
+    private String readDiff(Deadline deadline) {
+        return run(deadline, "show", "--root", "--format=", "--patch", "--first-parent",
+                "--no-color", "--no-ext-diff", "--no-textconv",
+                "--src-prefix=a/", "--dst-prefix=b/", "HEAD");
     }
 
-    private int parentCount() {
-        String line = run("rev-list", "--parents", "-n", "1", "HEAD").output().strip();
-        return line.split("\\s+").length - 1;
-    }
-
-    /** Executa um comando git e falha se ele não terminar com sucesso. */
-    private Result run(String... args) {
-        Result result = execute(args);
-        if (!result.succeeded() && !isCheck(args)) {
-            throw new GitException("O comando \"git " + args[0] + "\" falhou: "
-                    + result.error().strip());
+    /** Executa um comando que precisa dar certo e devolve a saída. */
+    private String run(Deadline deadline, String... args) {
+        Result result = execute(deadline, args);
+        if (!result.succeeded()) {
+            throw new GitException("O comando \"git " + args[0] + "\" falhou."
+                    + gitDetails(result));
         }
-        return result;
+        return result.output();
     }
 
-    /** Comandos de verificação: a falha é uma resposta ("não"), não um erro. */
-    private boolean isCheck(String... args) {
-        return args[0].equals("rev-parse") && args.length > 1 && args[1].startsWith("--");
+    private static String gitDetails(Result result) {
+        String error = result.error().strip();
+        return error.isEmpty() ? "" : " Mensagem do git: " + error;
     }
 
-    private Result execute(String... args) {
+    private Result execute(Deadline deadline, String... args) {
         List<String> command = new ArrayList<>();
         command.add("git");
         command.addAll(CONFIG_OVERRIDES);
@@ -103,30 +118,52 @@ public class GitService {
         CompletableFuture<String> stdout = readAsync(process.getInputStream());
         CompletableFuture<String> stderr = readAsync(process.getErrorStream());
         try {
-            if (!process.waitFor(timeout.toMillis(), TimeUnit.MILLISECONDS)) {
-                process.destroyForcibly();
-                throw new GitException("O git demorou mais de " + describe(timeout)
-                        + " para responder.");
+            if (!process.waitFor(deadline.remainingMillis(), TimeUnit.MILLISECONDS)) {
+                throw timeoutException();
             }
-            return new Result(process.exitValue(), stdout.get(), stderr.get());
+            return new Result(process.exitValue(),
+                    stdout.get(deadline.remainingMillis(), TimeUnit.MILLISECONDS),
+                    stderr.get(deadline.remainingMillis(), TimeUnit.MILLISECONDS));
+        } catch (TimeoutException e) {
+            throw timeoutException();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            process.destroyForcibly();
             throw new GitException("A leitura do repositório git foi interrompida.", e);
         } catch (ExecutionException e) {
             throw new GitException("Não foi possível ler a saída do git.", e.getCause());
+        } finally {
+            process.destroyForcibly();
         }
+    }
+
+    private GitException timeoutException() {
+        return new GitException("O git demorou mais de " + describe(timeout)
+                + " para responder.");
     }
 
     private Process start(List<String> command) {
         try {
-            return new ProcessBuilder(command)
-                    .directory(workingDirectory.toFile())
-                    .start();
+            ProcessBuilder builder = new ProcessBuilder(command)
+                    .directory(workingDirectory.toFile());
+            builder.environment().keySet().removeAll(REPOSITORY_ENV_VARS);
+            return builder.start();
         } catch (IOException e) {
             throw new GitException(
                     "Não foi possível executar o git. Ele está instalado e no PATH?", e);
         }
+    }
+
+    /** Lê o stream numa thread virtual própria, sem ocupar o pool comum do Java. */
+    private static CompletableFuture<String> readAsync(InputStream stream) {
+        CompletableFuture<String> future = new CompletableFuture<>();
+        Thread.ofVirtual().start(() -> {
+            try (stream) {
+                future.complete(new String(stream.readAllBytes(), StandardCharsets.UTF_8));
+            } catch (IOException e) {
+                future.completeExceptionally(new UncheckedIOException(e));
+            }
+        });
+        return future;
     }
 
     private static String describe(Duration duration) {
@@ -137,19 +174,22 @@ public class GitService {
         return seconds + (seconds == 1 ? " segundo" : " segundos");
     }
 
-    private static CompletableFuture<String> readAsync(InputStream stream) {
-        return CompletableFuture.supplyAsync(() -> {
-            try (stream) {
-                return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
-            } catch (IOException e) {
-                throw new UncheckedIOException(e);
-            }
-        });
-    }
-
     private record Result(int exitCode, String output, String error) {
         boolean succeeded() {
             return exitCode == 0;
+        }
+    }
+
+    /** Prazo único compartilhado pelos comandos de uma leitura. */
+    private static final class Deadline {
+        private final long endNanos;
+
+        Deadline(Duration timeout) {
+            this.endNanos = System.nanoTime() + timeout.toNanos();
+        }
+
+        long remainingMillis() {
+            return Math.max(0, TimeUnit.NANOSECONDS.toMillis(endNanos - System.nanoTime()));
         }
     }
 }
