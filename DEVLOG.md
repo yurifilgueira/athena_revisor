@@ -7,7 +7,7 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 
 ## 2026-12-01 — Histórico de feedbacks em Markdown e JSON
 
-**PR:** #<a definir> · **Branch:** `feat/feedback-history`
+**PR:** #9 · **Branch:** `feat/feedback-history`
 
 ### O que mudou
 - `feedback/FeedbackHistory`: recebe a pasta do histórico e um `Clock`. A cada feedback,
