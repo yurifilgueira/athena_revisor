@@ -58,7 +58,8 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
   - Alternativas consideradas: `maven-assembly-plugin` (`jar-with-dependencies`).
   - Por quê: o shade gera um jar só, com o nome final controlado por `finalName`, e junta
     os arquivos `META-INF/services` das dependências. As assinaturas (`*.SF`, `*.DSA`,
-    `*.RSA`) são removidas para o jar não ser rejeitado.
+    `*.RSA`) são removidas para o jar não ser rejeitado, e o manifesto das dependências
+    é descartado: vale o gerado pelo shade.
 - **`Main.run(args, out)` separado do `main`**
   - Alternativas consideradas: imprimir direto em `System.out` dentro do `main`.
   - Por quê: o teste passa um `PrintStream` próprio e confere a saída sem mexer no
@@ -76,6 +77,12 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 - O wrapper foi gerado com a distribuição do Maven que já estava no cache local, já que o
   `mvn` não estava no PATH.
 - Os testes do `Main` foram escritos pelo subagent `junit-test-writer`, como manda o fluxo.
+- Erro encontrado: a remoção do `.idea/` não entrou no commit que deveria. O
+  `git commit -- <caminhos>` (usado para deixar o `.claude/settings.json` de fora) não
+  registra a remoção de arquivos que continuam no disco e estão ignorados. A remoção foi
+  feita num commit separado ("Stop tracking .idea directory"). Por isso o título do commit
+  anterior ("Stop tracking IDE files and ignore .env and .athena") promete mais do que ele
+  faz: ele só altera o `.gitignore`. O `pr-checker` apontou isso como sugestão.
 - O Claude também trocou `mvn test` por `./mvnw test` nos subagents. Isso não estava no
   roadmap, mas sem a troca eles mandariam rodar um comando que não existe na máquina.
 
