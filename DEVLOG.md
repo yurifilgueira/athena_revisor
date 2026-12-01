@@ -7,7 +7,7 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 
 ## 2026-12-01 — Comando review de ponta a ponta
 
-**PR:** #<a definir> · **Branch:** `feat/review-command`
+**PR:** #11 · **Branch:** `feat/review-command`
 
 ### O que mudou
 - `review/ReviewService`: orquestra a revisão de um commit:
