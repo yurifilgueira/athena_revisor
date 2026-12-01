@@ -7,7 +7,7 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 
 ## 2026-12-01 — Filtro do diff: binários, arquivos gerados e limite de tamanho
 
-**PR:** #<a definir> · **Branch:** `feat/diff-filter`
+**PR:** #7 · **Branch:** `feat/diff-filter`
 
 ### O que mudou
 - `git/DiffFilter`: divide o diff por arquivo e remove binários e arquivos gerados. Se o
