@@ -7,7 +7,7 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 
 ## 2026-12-01 — Cliente do OpenRouter
 
-**PR:** #10 · **Branch:** `feat/openrouter-client`
+**PR:** #15 (reabertura do #10) · **Branch:** `feat/openrouter-client-main` (antes `feat/openrouter-client`)
 
 ### O que mudou
 - Pacote `br.com.athena.revisor.llm`:
@@ -70,7 +70,7 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
   arquivo, e o Claude foi bloqueado ao tentar criá-lo. O Claude não contornou a regra: o
   conteúdo proposto foi entregue ao autor, que decide entre criar o arquivo ou ajustar a
   regra.
-- Este PR é empilhado sobre `feat/feedback-history` (PR #9 no GitHub).
+- Este PR é empilhado sobre `feat/feedback-history` (PR #9 no GitHub, reaberto como #14).
 - O `junit-test-writer` apontou duas falhas, corrigidas:
   - a mensagem de timeout mostrava "0 segundos" para limites menores que 1 s;
   - o construtor do `OpenRouterConfig` aceitava chave ou modelo nulos, o que causava
@@ -80,6 +80,8 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
   "só `OpenRouterClient` e `OpenRouterConfig` conhecem o OpenRouter", e o `Map` de
   variáveis entrou em "Decisões registradas". O PR 10 deve criar o `HttpClient` com
   `connectTimeout`.
+
+- O #10 foi mergeado por engano na branch empilhada (a base dele), e não na `main`. Como o GitHub não reabre PRs mergeados, os mesmos commits voltaram como #15, com base na `main`, pela branch `feat/openrouter-client-main`.
 
 ### Próximos passos
 - Criar o `.env.example` (autor) ou liberar o arquivo na regra de permissão.
