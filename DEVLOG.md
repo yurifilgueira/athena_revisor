@@ -5,6 +5,74 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 
 ---
 
+## 2026-12-01 — Histórico de feedbacks em Markdown e JSON
+
+**PR:** #9 · **Branch:** `feat/feedback-history`
+
+### O que mudou
+- `feedback/FeedbackHistory`: recebe a pasta do histórico e um `Clock`. A cada feedback,
+  salva dois arquivos com o mesmo nome:
+  - `<data>_<hash curto>.md`: legível, para o aluno reler;
+  - `<data>_<hash curto>.json`: dados, com hash, mensagem, modelo, data e o feedback no
+    mesmo formato que o LLM devolve.
+- `feedback/FeedbackHistoryException`: falha ao gravar.
+- `CLAUDE.md`: `FeedbackHistory` entrou na estrutura planejada.
+- `docs/ROADMAP.md`: as dúvidas 5, 6, 7 e 8 foram marcadas com as respostas do autor.
+- Testes em `FeedbackHistoryTest` e `FeedbackHistoryExceptionTest`, escritos pelo subagent
+  `junit-test-writer`.
+
+### Decisões
+- **Markdown e JSON** (dúvida 7 do roadmap, decidida pelo autor)
+  - Alternativas consideradas: só Markdown; só JSON.
+  - Por quê: o Markdown é para o aluno reler o feedback. O JSON guarda os dados para
+    ferramentas e para o `prompt-evaluator` avaliar respostas reais do LLM.
+- **JSON no mesmo formato da resposta do LLM**
+  - Alternativas consideradas: serializar os records em inglês (`summary`, `strengths`...).
+  - Por quê: os campos em português (`resumo`, `sugestoes`...) deixam o arquivo legível
+    para o aluno. O próprio `FeedbackParser` consegue ler o arquivo de volta, e os testes
+    conferem isso.
+- **Nome com data e hash curto, sem sobrescrever**
+  - Alternativas consideradas: só o hash; um arquivo único acumulando tudo.
+  - Por quê: a data ordena os arquivos na pasta, e o hash liga o feedback ao commit. Um
+    `--amend` gera um hash novo e não apaga o feedback anterior. Se o nome já existir, é
+    acrescentado `-2`, `-3`..., e a gravação usa `CREATE_NEW`, então nada é sobrescrito.
+- **`Clock` injetado**
+  - Alternativas consideradas: `LocalDateTime.now()` direto.
+  - Por quê: os testes fixam a data e conferem o nome exato dos arquivos.
+- **O `FeedbackHistory` recebe a pasta pronta**
+  - Alternativas consideradas: descobrir sozinho a raiz do repositório.
+  - Por quê: quem sabe onde fica `.athena/historico/` é quem monta as dependências (`Main`,
+    no PR 10). A classe só grava, e é testada com `@TempDir`.
+
+### Processo com IA
+- Antes deste PR, o Claude parou e perguntou ao autor as decisões de produto que faltavam.
+  As respostas:
+  - **Modelo:** um modelo gratuito durante os testes; depois, um barato e bom.
+  - **Hook:** síncrono, com uma animação de espera (um pedido novo do autor).
+  - **Hook já existente:** encadear.
+  - **Histórico:** Markdown e JSON. Em vez de o `install` adicionar `.athena/` ao
+    `.gitignore` sem perguntar, o programa pergunta ao usuário (também um pedido novo do
+    autor).
+- Este PR é empilhado sobre `feat/prompt-builder` (PR #8 no GitHub).
+- O `junit-test-writer` apontou três pontos fracos. Dois foram corrigidos:
+  - mensagem de commit com CRLF deixava `\r` na citação;
+  - texto do LLM com várias linhas podia criar títulos falsos no `.md`. Agora o texto
+    do LLM vira uma linha só.
+
+  O terceiro ficou registrado, sem correção: um `Feedback` com resumo nulo geraria um
+  JSON que o parser recusa. O parser nunca produz resumo nulo, então isso só acontece com
+  um `Feedback` montado à mão.
+- O `pr-checker` aprovou o PR. Por sugestão dele, as seções dos PRs 9, 10 e 11 no roadmap
+  passaram a refletir as respostas do autor. Um arquivo que surja entre a checagem e a
+  gravação agora faz o código tentar o próximo sufixo, em vez de dar erro.
+
+### Próximos passos
+- PR 8 do roadmap (`feat/openrouter-client`), com um modelo gratuito como padrão.
+- PR 10: animação de espera durante a chamada ao LLM.
+- PR 11: perguntar sobre o `.gitignore` no `install`.
+
+---
+
 ## 2026-12-01 — Templates de prompt e PromptBuilder
 
 **PR:** #8 · **Branch:** `feat/prompt-builder`
