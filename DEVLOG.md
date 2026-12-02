@@ -7,7 +7,7 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 
 ## 2026-12-01 — Filtro do diff: binários, arquivos gerados e limite de tamanho
 
-**PR:** #7 · **Branch:** `feat/diff-filter`
+**PR:** #12 (reabertura do #7) · **Branch:** `feat/diff-filter-main` (antes `feat/diff-filter`)
 
 ### O que mudou
 - `git/DiffFilter`: divide o diff por arquivo e remove binários e arquivos gerados. Se o
@@ -76,6 +76,8 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
   que o marcador de corte (`MIN_MAX_CHARS`) e acrescentou dois testes para esse caso.
 - O `pr-checker` aprovou o PR e apontou que cópias (`diff.renames=copies`) saíam com o
   caminho errado. O `copy to` passou a ser tratado como o `rename to`.
+
+- O #7 foi mergeado por engano na branch empilhada (a base dele), e não na `main`. Como o GitHub não reabre PRs mergeados, os mesmos commits voltaram como #12, com base na `main`, pela branch `feat/diff-filter-main`.
 
 ### Próximos passos
 - PR 7 (`feat/prompt-builder`): templates de prompt e montagem do prompt.
