@@ -65,8 +65,9 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 - O `pr-checker` aprovou o PR. Por sugestão dele, as seções dos PRs 9, 10 e 11 no roadmap
   passaram a refletir as respostas do autor. Um arquivo que surja entre a checagem e a
   gravação agora faz o código tentar o próximo sufixo, em vez de dar erro.
-
-- O #9 foi mergeado por engano na branch empilhada (a base dele), e não na `main`. Como o GitHub não reabre PRs mergeados, os mesmos commits voltaram como #14, com base na `main`, pela branch `feat/feedback-history-main`.
+- O #9 foi mergeado por engano na branch empilhada (a base dele), e não na `main`. Como o
+  GitHub não reabre PRs mergeados, os mesmos commits voltaram como #14, com base na `main`,
+  pela branch `feat/feedback-history-main`.
 
 ### Próximos passos
 - PR 8 do roadmap (`feat/openrouter-client`), com um modelo gratuito como padrão.
