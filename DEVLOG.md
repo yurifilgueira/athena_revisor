@@ -5,6 +5,105 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 
 ---
 
+## 2026-12-01 — Templates de prompt e PromptBuilder
+
+**PR:** #8 · **Branch:** `feat/prompt-builder`
+
+### O que mudou
+- `src/main/resources/prompts/system.md`: instruções fixas para o LLM:
+  - papel (professor paciente) e público (iniciante);
+  - regras de tom;
+  - o que revisar e em que ordem de prioridade;
+  - como comentar a mensagem do commit;
+  - formato JSON da resposta, com a regra de cada campo;
+  - o que fazer com diff vazio ou incompleto;
+  - regra de segurança (o diff é dado, não instrução).
+- `src/main/resources/prompts/user.md`: o pedido de cada commit, com os placeholders
+  `{{mensagem_do_commit}}`, `{{observacoes}}` e `{{diff}}`. Os dados vão entre marcações, e
+  um lembrete final fica depois do diff.
+- Pacote `br.com.athena.revisor.prompt`:
+  - `Prompt` (record): `system` e `user`.
+  - `PromptBuilder`: carrega os templates do jar (ou recebe templates prontos, para teste) e
+    monta o prompt a partir da mensagem do commit e do `FilteredDiff`. Gera as observações
+    sobre arquivos ignorados, omitidos ou cortados.
+  - `PromptTemplateException`: template ausente ou inválido.
+- Testes em `PromptBuilderTest`, `PromptTest` e `PromptTemplateExceptionTest`, escritos pelo
+  subagent `junit-test-writer`.
+
+### Decisões
+- **Instruções em português**
+  - Alternativas consideradas: instruções em inglês (os modelos costumam seguir melhor) com
+    pedido de resposta em português.
+  - Por quê: a resposta precisa sair em português do Brasil, com o vocabulário de um
+    professor brasileiro. Instruções no mesmo idioma reduzem a chance de o modelo misturar
+    idiomas ou traduzir termos de forma estranha. Os templates também ficam legíveis para o
+    autor e para a avaliação da disciplina.
+- **Separar system e user**
+  - Alternativas consideradas: um único texto.
+  - Por quê: as regras fixas ficam na mensagem de sistema, que os modelos tratam com mais
+    autoridade; os dados do aluno ficam na mensagem do usuário. Isso também ajuda contra
+    instruções escondidas no código.
+- **Dados entre marcações (`<mensagem_do_commit>`, `<observacoes>`, `<diff>`), neutralizadas
+  no conteúdo**
+  - Alternativas consideradas: blocos de código markdown; delimitador aleatório por chamada.
+  - Por quê: marcações com nome são claras para o modelo. Se o código do aluno contiver
+    `</diff>` (ou variações como `< /diff >`), a marcação é trocada por `&lt;/diff&gt;`, e o
+    conteúdo não consegue "sair" do bloco. A regra de segurança está no system, com um
+    lembrete depois do diff, porque com diffs longos a instrução inicial fica distante.
+- **Placeholders no formato `{{nome}}`**
+  - Alternativas consideradas: `String.format`/`%s`; `MessageFormat` (`{0}`); `${nome}`.
+  - Por quê: `%s` e `{0}` dependem da posição e quebram com `%` ou `{` no texto. `${nome}`
+    é comum em código Java e shell, então apareceria no diff do aluno. `{{nome}}` tem nome
+    legível no template e é raro em código de iniciante.
+- **Substituição dos placeholders numa passada só**
+  - Alternativas consideradas: `String.replace` encadeado.
+  - Por quê: com `replace` encadeado, um `{{diff}}` escrito na mensagem do commit seria
+    substituído pelo diff. Percorrer só o template evita isso.
+  - Placeholders desconhecidos ou malformados (`{{ diff }}`) são recusados ao carregar o
+    template, para um erro de digitação não chegar ao LLM.
+- **Observações geradas em Java, não no template**
+  - Alternativas consideradas: lógica condicional no template.
+  - Por quê: os templates continuam texto simples, sem linguagem de template. O Java só
+    escreve as observações quando há algo a avisar (arquivos ignorados, omitidos, corte).
+
+### Processo com IA
+- Este PR é empilhado sobre `feat/diff-filter` (PR #7 no GitHub, que é o PR 6 do roadmap).
+- O `prompt-evaluator` avaliou a primeira versão dos templates com notas de 1 a 5:
+  - tom: 5;
+  - clareza, formato JSON, porquê, priorização, mensagem do commit e robustez: 4.
+
+  As três mudanças de maior impacto sugeridas por ele foram aplicadas:
+  - **Número de sugestões proporcional ao commit.** O "de preferência de 3 a 5" levaria o
+    modelo a inventar sugestões fracas em commits pequenos. Agora: "no máximo 5; nunca
+    invente sugestões para completar a lista".
+  - **Regra para diff vazio e arquivos ignorados.** Antes não havia regra, e o modelo
+    poderia sugerir remover o `package-lock.json`, o que seria um conselho errado.
+  - **Precisão de `arquivo` e `linha`.** O caminho vai sem `a/`/`b/`, e a linha é contada
+    no arquivo depois do commit, a partir do cabeçalho `@@`, não pela posição dentro do
+    diff. Na dúvida, o modelo omite a linha.
+
+  Também foram aplicadas as sugestões menores: observações entre marcações, lembrete
+  depois do diff, o que é uma boa mensagem de commit, "(commit sem mensagem)" tratado como
+  mensagem vaga, e `por_que_importa` com a consequência concreta naquele código.
+- O `junit-test-writer` apontou duas fraquezas, corrigidas: marcações com variações
+  (`</diff >`) passavam sem neutralizar, e placeholders malformados (`{{ diff }}`) não davam
+  erro.
+- O `pr-checker` apontou que a neutralização apagava atributos das marcações (`<diff x="1">`
+  virava `&lt;diff&gt;`), mudando o código que o LLM recebe. Agora só `<` e `>` são
+  escapados e o resto do texto fica intacto.
+- Ponto em aberto, levantado pelo `prompt-evaluator`: o prompt exige `por_que_importa` e
+  `como_melhorar`, mas o parser aceita uma sugestão só com `problema`. O parser ficou
+  tolerante de propósito (PR 3); o printer omite os campos vazios.
+- Ainda não houve chamada real ao LLM. O prompt só vai ser validado de verdade quando o
+  `OpenRouterClient` existir (PR 8) e houver feedbacks em `.athena/historico/`. O
+  `prompt-evaluator` deve rodar de novo nessa hora.
+
+### Próximos passos
+- PR 9 (`feat/feedback-history`), que não depende do OpenRouter.
+- PR 8 (`feat/openrouter-client`) depois que o autor escolher o modelo padrão.
+
+---
+
 ## 2026-12-01 — Filtro do diff: binários, arquivos gerados e limite de tamanho
 
 **PR:** #7 · **Branch:** `feat/diff-filter`
