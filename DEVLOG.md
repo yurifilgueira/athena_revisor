@@ -7,7 +7,7 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 
 ## 2026-12-01 — Templates de prompt e PromptBuilder
 
-**PR:** #8 · **Branch:** `feat/prompt-builder`
+**PR:** #13 (reabertura do #8) · **Branch:** `feat/prompt-builder-main` (antes `feat/prompt-builder`)
 
 ### O que mudou
 - `src/main/resources/prompts/system.md`: instruções fixas para o LLM:
@@ -67,7 +67,7 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
     escreve as observações quando há algo a avisar (arquivos ignorados, omitidos, corte).
 
 ### Processo com IA
-- Este PR é empilhado sobre `feat/diff-filter` (PR #7 no GitHub, que é o PR 6 do roadmap).
+- Este PR é empilhado sobre `feat/diff-filter` (PR #7 no GitHub, reaberto como #12, que é o PR 6 do roadmap).
 - O `prompt-evaluator` avaliou a primeira versão dos templates com notas de 1 a 5:
   - tom: 5;
   - clareza, formato JSON, porquê, priorização, mensagem do commit e robustez: 4.
@@ -97,6 +97,8 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 - Ainda não houve chamada real ao LLM. O prompt só vai ser validado de verdade quando o
   `OpenRouterClient` existir (PR 8) e houver feedbacks em `.athena/historico/`. O
   `prompt-evaluator` deve rodar de novo nessa hora.
+
+- O #8 foi mergeado por engano na branch empilhada (a base dele), e não na `main`. Como o GitHub não reabre PRs mergeados, os mesmos commits voltaram como #13, com base na `main`, pela branch `feat/prompt-builder-main`.
 
 ### Próximos passos
 - PR 9 (`feat/feedback-history`), que não depende do OpenRouter.
