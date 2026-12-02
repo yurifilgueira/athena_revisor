@@ -1,0 +1,23 @@
+diff --git a/package-lock.json b/package-lock.json
+new file mode 100644
+index 0000000..0062786
+--- /dev/null
++++ b/package-lock.json
+@@ -0,0 +1,8 @@
++{
++  "name": "calculadora",
++  "lockfileVersion": 3,
++  "requires": true,
++  "packages": {
++    "": { "name": "calculadora" }
++  }
++}
+diff --git a/src/Calculadora.java b/src/Calculadora.java
+index a7f6597..ded5ea4 100644
+--- a/src/Calculadora.java
++++ b/src/Calculadora.java
+@@ -9,3 +9,4 @@ public class Calculadora {
+         }
+     }
+ }
++// TODO: somar

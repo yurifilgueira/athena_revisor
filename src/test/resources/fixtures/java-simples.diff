@@ -1,0 +1,16 @@
+diff --git a/src/Calculadora.java b/src/Calculadora.java
+index ba4b325..a7f6597 100644
+--- a/src/Calculadora.java
++++ b/src/Calculadora.java
+@@ -2,6 +2,10 @@ public class Calculadora {
+     public static void main(String[] args) {
+         int a = 10;
+         int b = 0;
+-        System.out.println(a / b);
++        if (b != 0) {
++            System.out.println(a / b);
++        } else {
++            System.out.println("Nao da pra dividir por zero");
++        }
+     }
+ }
