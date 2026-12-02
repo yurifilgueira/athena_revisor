@@ -80,8 +80,9 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
   "só `OpenRouterClient` e `OpenRouterConfig` conhecem o OpenRouter", e o `Map` de
   variáveis entrou em "Decisões registradas". O PR 10 deve criar o `HttpClient` com
   `connectTimeout`.
-
-- O #10 foi mergeado por engano na branch empilhada (a base dele), e não na `main`. Como o GitHub não reabre PRs mergeados, os mesmos commits voltaram como #15, com base na `main`, pela branch `feat/openrouter-client-main`.
+- O #10 foi mergeado por engano na branch empilhada (a base dele), e não na `main`. Como o
+  GitHub não reabre PRs mergeados, os mesmos commits voltaram como #15, com base na `main`,
+  pela branch `feat/openrouter-client-main`.
 
 ### Próximos passos
 - Criar o `.env.example` (autor) ou liberar o arquivo na regra de permissão.
