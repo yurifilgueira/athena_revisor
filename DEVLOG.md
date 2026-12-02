@@ -5,6 +5,122 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 
 ---
 
+## 2026-12-01 — Leitura do commit atual com o GitService
+
+**PR:** #6 · **Branch:** `feat/git-service`
+
+### O que mudou
+- Pacote `br.com.athena.revisor.git`:
+  - `GitService`: recebe a pasta do repositório (e um timeout opcional) e devolve um
+    `CommitInfo` do `HEAD`. Por baixo, chama o executável `git` com `ProcessBuilder`.
+  - `CommitInfo` (record): `hash`, `message`, `diff`, `mergeCommit` e `shortHash()`.
+  - `GitException`: erro com mensagem clara em português nestes casos:
+    - pasta fora de um repositório;
+    - repositório sem commits;
+    - git não instalado;
+    - comando que falhou;
+    - comando que passou do tempo limite.
+- Testes em `GitServiceTest`, `CommitInfoTest` e `GitExceptionTest`, escritos pelo subagent
+  `junit-test-writer`, com repositórios git reais em `@TempDir`.
+
+### Decisões
+- **Chamar o executável `git` em vez de usar uma biblioteca (JGit)**
+  - Alternativas consideradas: JGit (implementação de git em Java).
+  - Por quê: o aluno que usa um hook de git já tem o git instalado, e não é preciso
+    adicionar uma dependência grande. O diff sai exatamente no formato que o aluno vê no
+    terminal.
+- **Testes com git real em `@TempDir`**
+  - Alternativas consideradas: um executor de comandos fake que devolve saídas prontas.
+  - Por quê: o que importa testar é justamente a interação com o git: primeiro commit,
+    merge, binários, acentos. Um fake só repetiria o que imaginamos que o git faz. O custo
+    é que os testes exigem o git instalado, o que já é verdade para quem desenvolve um hook
+    de git. Continuam funcionando sem internet.
+- **Primeiro commit com `git show --root`**
+  - Alternativas consideradas: comparar com a árvore vazia do git
+    (`4b825dc...`) quando não há pai.
+  - Por quê: `--root` faz o próprio `git show` tratar o commit sem pai, mostrando todos os
+    arquivos como novos. É uma opção a menos para entender e funciona do mesmo jeito em
+    todos os commits.
+- **Commits de merge: diff contra o primeiro pai, com a marcação `mergeCommit`** (dúvida 10
+  do roadmap, parte do git)
+  - Alternativas consideradas: o diff combinado padrão do `git show`, que num merge sem
+    conflitos sai vazio; recusar merges no `GitService`.
+  - Por quê: com `--first-parent`, o diff mostra tudo o que entrou pelo merge. Pular ou não
+    o merge é uma decisão de produto, então fica para o `review` (PR 10), que recebe a
+    marcação `mergeCommit`. Proposta: pular, porque o código já foi revisado commit a
+    commit na branch de origem.
+- **Neutralizar configurações pessoais do git**
+  - Alternativas consideradas: confiar na configuração padrão.
+  - Por quê: o diff precisa sair sempre no mesmo formato para o `DiffFilter` (PR 6)
+    entender. Configurações do aluno como `color.ui=always`, `diff.noprefix` ou um
+    programa externo de diff mudariam a saída. Por isso o `git show` sempre recebe
+    `--no-color`, `--no-ext-diff`, `--no-textconv` e `--src-prefix=a/ --dst-prefix=b/`, e todo comando roda
+    com `core.quotePath=false` (caminhos com acento sem escape), saída em UTF-8 e
+    `log.showSignature=false` (sem linhas de assinatura GPG na mensagem).
+- **Prazo único de 10 segundos para a leitura inteira**
+  - Alternativas consideradas: sem limite; 10 segundos por comando (primeira versão).
+  - Por quê: um git travado (por exemplo, esperando um lock) não pode prender o terminal do
+    aluno depois do commit. Com limite por comando, o pior caso somava ~60 s. Agora todos
+    os comandos dividem um só prazo, e a leitura das saídas também respeita esse prazo.
+    Ler commits locais leva milissegundos, então 10 segundos é folgado.
+- **Poucos processos git**
+  - Alternativas consideradas: um comando para cada dado (hash, mensagem, pais).
+  - Por quê: `git show -s --format=%H%n%P%n%B` traz hash, pais e mensagem de uma vez. São
+    4 processos por revisão: duas verificações, cabeçalho e diff.
+- **Ler stdout e stderr em paralelo, em threads virtuais**
+  - Alternativas consideradas: ler um depois do outro; usar o pool comum do Java.
+  - Por quê: se o git escreve muito em um dos dois e ninguém lê, o buffer enche e o
+    processo trava. Ler os dois ao mesmo tempo evita isso. Threads virtuais próprias não
+    ocupam o pool comum com espera de E/S.
+
+### Processo com IA
+- O PR #3 foi mergeado durante o trabalho. O Claude mudou a base do #4 para a `main`, tirou
+  do corpo dele o aviso de "PR empilhado" e criou esta branch em cima de
+  `feat/feedback-printer` (#5).
+- Antes dos testes, o Claude rodou o `GitService` no próprio repositório e comparou a saída
+  do `git show` num commit de merge com e sem `--first-parent`: sem a opção, o diff saía
+  vazio.
+- O `junit-test-writer` encontrou dois problemas, corrigidos antes do commit:
+  - a mensagem de timeout arredondava para segundos inteiros ("mais de 0 segundos");
+  - faltava neutralizar o `log.showSignature`, que mistura linhas de assinatura à mensagem.
+- O `pr-checker` aprovou o PR, mas apontou riscos de o hook travar ou dar mensagens
+  enganosas. O Claude corrigiu tudo antes do push:
+  - limite de 10 s por comando, que somava até ~60 s no pior caso;
+  - leitura das saídas sem limite de tempo;
+  - `textconv` ainda chamava programas externos;
+  - dentro de `.git/` ou num repositório bare, a verificação passava;
+  - quando o git falhava (por exemplo, por `safe.directory`), a mensagem não mostrava o
+    motivo. Agora inclui a mensagem do git, embora continue começando com "não é um
+    repositório";
+  - a verificação dependia do formato dos argumentos.
+
+  O `junit-test-writer` atualizou os testes para cobrir esses casos, e os testes deixaram
+  de herdar as variáveis `GIT_DIR`/`GIT_WORK_TREE` do ambiente.
+- O `junit-test-writer` também apontou que o próprio `GitService` herdava `GIT_DIR`,
+  `GIT_WORK_TREE` e `GIT_INDEX_FILE` do ambiente. O git define variáveis assim ao rodar
+  hooks, e com elas o git ignora a pasta informada e pode ler outro repositório. O
+  `GitService` passou a removê-las antes de chamar o git. Não há teste automatizado para
+  isso, porque seria preciso iniciar a JVM com essas variáveis; fica para o teste manual
+  do hook (PR 12).
+- Na segunda conferência, o `pr-checker` aprovou e fez mais sugestões. Foram aplicadas:
+  - o stdin do git é fechado e os processos filhos também são encerrados;
+  - a leitura das saídas ganhou uma folga mínima de 50 ms, para um processo que termina
+    bem no fim do prazo não ser confundido com timeout;
+  - `GIT_COMMON_DIR` entrou na lista de variáveis removidas.
+
+  Ficaram registradas, sem mudança:
+  - o diff é lido inteiro na memória antes de o `DiffFilter` truncar. Isso só pesa em
+    commits de centenas de MB, e o PR 6 avalia se vale limitar a leitura;
+  - quem usa `GIT_DIR` de propósito (por exemplo, um repositório bare de dotfiles) recebe
+    o aviso curto de "não é repositório", sem quebrar o commit.
+- Ficou de fora: testar o caso "git não instalado". Isso exigiria tornar o caminho do
+  executável configurável só para o teste, o que não compensa.
+
+### Próximos passos
+- PR 6 (`feat/diff-filter`): filtrar binários e arquivos gerados e truncar diffs grandes.
+
+---
+
 ## 2026-12-01 — Exibição do feedback no terminal
 
 **PR:** #5 · **Branch:** `feat/feedback-printer`
