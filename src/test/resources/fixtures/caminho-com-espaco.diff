@@ -1,0 +1,11 @@
+diff --git a/src/exercícios da aula/Olá Mundo.java b/src/exercícios da aula/Olá Mundo.java
+new file mode 100644
+index 0000000..3336c4d
+--- /dev/null
++++ b/src/exercícios da aula/Olá Mundo.java	
+@@ -0,0 +1,5 @@
++public class OlaMundo {
++    public static void main(String[] args) {
++        System.out.println("Olá, mundo!");
++    }
++}

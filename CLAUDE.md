@@ -43,7 +43,9 @@ Estrutura planejada (pacote base `br.com.athena.revisor`):
 src/main/java/br/com/athena/revisor/
   Main.java                 # ponto de entrada; só interpreta argumentos e delega
   git/GitService.java       # leitura do diff e da mensagem do commit
+  git/CommitInfo.java       # record: hash, mensagem, diff do commit
   git/DiffFilter.java       # remove binários/arquivos gerados, trunca diffs grandes
+  git/FilteredDiff.java     # record: diff filtrado + arquivos ignorados/omitidos
   prompt/PromptBuilder.java # montagem do prompt
   llm/LlmClient.java        # interface
   llm/OpenRouterClient.java # implementação do OpenRouter

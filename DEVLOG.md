@@ -5,6 +5,86 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 
 ---
 
+## 2026-12-01 — Filtro do diff: binários, arquivos gerados e limite de tamanho
+
+**PR:** #12 (reabertura do #7) · **Branch:** `feat/diff-filter-main` (antes `feat/diff-filter`)
+
+### O que mudou
+- `git/DiffFilter`: divide o diff por arquivo e remove binários e arquivos gerados. Se o
+  resultado passar do limite (20 mil caracteres por padrão), reduz o tamanho.
+- `git/FilteredDiff` (record): `content`, `ignoredFiles` (binários e gerados),
+  `omittedFiles` (removidos por tamanho), `truncated`, e os atalhos `isEmpty()` e
+  `isReduced()`.
+- Primeiras fixtures do projeto em `src/test/resources/fixtures/`: diffs reais gerados com
+  as mesmas opções do `GitService`. Também servem para os testes do `PromptBuilder` (PR 7).
+- Testes em `DiffFilterTest` e `FilteredDiffTest`, escritos pelo subagent `junit-test-writer`.
+
+### Decisões
+- **Limite de 20 mil caracteres** (dúvida 9 do roadmap)
+  - Alternativas consideradas: limite em linhas; limite em tokens; valores maiores.
+  - Por quê: caracteres são fáceis de medir sem depender do tokenizador de cada modelo.
+    20 mil caracteres são uns 5 mil tokens, o que cabe com folga em qualquer modelo atual e
+    mantém a chamada rápida e barata. Além disso, um commit maior que isso é grande demais
+    para um feedback de 3 a 5 sugestões fazer sentido. O valor fica numa constante e pode
+    ser trocado pelo construtor.
+- **Reduzir mantendo arquivos inteiros**
+  - Alternativas consideradas: cortar o diff global no caractere 20 000; cortar um pouco de
+    cada arquivo.
+  - Por quê: um arquivo pela metade confunde o LLM (ele comenta código que "some"). Arquivos
+    inteiros, na ordem do diff, enquanto couberem; um arquivo menor mais adiante que ainda
+    caiba também entra. Os omitidos são listados para o prompt (PR 7) avisar o LLM e o aluno.
+    Só quando o primeiro arquivo sozinho já passa do limite ele é cortado, numa quebra de
+    linha, com um marcador. Um arquivo pequeno que vem depois ainda pode entrar no espaço
+    que sobrou.
+- **Lista fixa de arquivos gerados**
+  - Alternativas consideradas: lista configurável pelo usuário; ler o `.gitattributes`
+    (`linguist-generated`).
+  - Por quê: cobre os casos comuns de iniciantes (lockfiles de npm/yarn/pnpm/pip/poetry/
+    cargo/composer/bundler/go, pastas de build e de dependências, arquivos minificados) sem
+    exigir configuração. Uma lista configurável entra se aparecer necessidade.
+  - Pasta só conta como gerada quando é um diretório do caminho. `build.gradle` ou
+    `src/distance/` não são confundidos com `build/` ou `dist/`.
+- **Caminho do arquivo lido das linhas `+++ b/`, `--- a/` e `rename to`**
+  - Alternativas consideradas: só o cabeçalho `diff --git a/X b/Y`.
+  - Por quê: o cabeçalho é ambíguo quando o caminho tem espaços. As outras linhas trazem
+    o caminho inteiro. Renomeações e cópias puras usam `rename to`/`copy to`. O cabeçalho
+    só é usado quando não há outra fonte (binários e mudanças só de permissão).
+  - Limitação conhecida: nomes com TAB, aspas ou `\`, que o git põe entre aspas mesmo
+    com `core.quotePath=false`, aparecem com as aspas nas listas de ignorados/omitidos.
+    É raro em projetos de alunos.
+- **O filtro trabalha sobre o texto, sem chamar o git de novo**
+  - Alternativas consideradas: usar `git show --numstat` ou pathspecs de exclusão do git.
+  - Por quê: o `DiffFilter` fica independente do git e é testado só com strings e fixtures.
+    O diff continua sendo lido inteiro na memória pelo `GitService`. Commits de centenas
+    de MB são raros num projeto de aluno, então não vale limitar a leitura agora.
+
+### Processo com IA
+- Este PR é empilhado sobre `feat/git-service` (#6). As decisões em aberto do PR 6 do
+  roadmap (limite, estratégia de corte, padrões) foram tomadas pelo Claude e ficam aqui para
+  o autor revisar.
+- O `junit-test-writer` gerou as fixtures a partir de saídas reais do git, para os testes
+  não dependerem de um formato imaginado.
+- Os testes encontraram dois bugs no `DiffFilter`, que o `junit-test-writer` deixou
+  marcados com `@Disabled` em vez de mexer no código de produção:
+  - **Caminho com espaço ganhava um TAB no fim:** o git termina as linhas `---`/`+++` com
+    `\t` quando o caminho tem espaço. A fixture real mostrou isso; um diff escrito à mão
+    não teria mostrado.
+  - **O corte podia passar 1 caractere do limite:** acontecia quando a quebra de linha caía
+    exatamente no fim do espaço disponível.
+
+  O Claude corrigiu os dois e reativou os testes. Também passou a recusar limites menores
+  que o marcador de corte (`MIN_MAX_CHARS`) e acrescentou dois testes para esse caso.
+- O `pr-checker` aprovou o PR e apontou que cópias (`diff.renames=copies`) saíam com o
+  caminho errado. O `copy to` passou a ser tratado como o `rename to`.
+- O #7 foi mergeado por engano na branch empilhada (a base dele), e não na `main`. Como o
+  GitHub não reabre PRs mergeados, os mesmos commits voltaram como #12, com base na `main`,
+  pela branch `feat/diff-filter-main`.
+
+### Próximos passos
+- PR 7 (`feat/prompt-builder`): templates de prompt e montagem do prompt.
+
+---
+
 ## 2026-12-01 — Leitura do commit atual com o GitService
 
 **PR:** #6 · **Branch:** `feat/git-service`
