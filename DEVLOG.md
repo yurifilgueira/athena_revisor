@@ -7,7 +7,7 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 
 ## 2026-12-02 — README do projeto
 
-**PR:** #? · **Branch:** `docs/readme`
+**PR:** #17 · **Branch:** `docs/readme`
 
 ### O que mudou
 - `README.md` novo:
