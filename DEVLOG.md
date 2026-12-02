@@ -7,7 +7,7 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 
 ## 2026-12-01 — Histórico de feedbacks em Markdown e JSON
 
-**PR:** #9 · **Branch:** `feat/feedback-history`
+**PR:** #14 (reabertura do #9) · **Branch:** `feat/feedback-history-main` (antes `feat/feedback-history`)
 
 ### O que mudou
 - `feedback/FeedbackHistory`: recebe a pasta do histórico e um `Clock`. A cada feedback,
@@ -53,7 +53,7 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
   - **Histórico:** Markdown e JSON. Em vez de o `install` adicionar `.athena/` ao
     `.gitignore` sem perguntar, o programa pergunta ao usuário (também um pedido novo do
     autor).
-- Este PR é empilhado sobre `feat/prompt-builder` (PR #8 no GitHub).
+- Este PR é empilhado sobre `feat/prompt-builder` (PR #8 no GitHub, reaberto como #13).
 - O `junit-test-writer` apontou três pontos fracos. Dois foram corrigidos:
   - mensagem de commit com CRLF deixava `\r` na citação;
   - texto do LLM com várias linhas podia criar títulos falsos no `.md`. Agora o texto
@@ -65,6 +65,8 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 - O `pr-checker` aprovou o PR. Por sugestão dele, as seções dos PRs 9, 10 e 11 no roadmap
   passaram a refletir as respostas do autor. Um arquivo que surja entre a checagem e a
   gravação agora faz o código tentar o próximo sufixo, em vez de dar erro.
+
+- O #9 foi mergeado por engano na branch empilhada (a base dele), e não na `main`. Como o GitHub não reabre PRs mergeados, os mesmos commits voltaram como #14, com base na `main`, pela branch `feat/feedback-history-main`.
 
 ### Próximos passos
 - PR 8 do roadmap (`feat/openrouter-client`), com um modelo gratuito como padrão.
