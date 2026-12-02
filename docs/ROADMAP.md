@@ -359,6 +359,6 @@ Precisam de resposta antes do PR indicado.
 | 7 | **Histórico em JSON, Markdown ou ambos?** O `install` deve pôr `.athena/` no `.gitignore` do aluno? | 9 / 11 | **Decidido pelo autor:** Markdown e JSON (PR 9); o `install` pergunta ao usuário se deve adicionar `.athena/` ao `.gitignore` (PR 11). |
 | 8 | **`post-commit` já existente:** sobrescrever, encadear ou abortar? | 11 | **Decidido pelo autor:** encadear, sem apagar o hook do aluno. |
 | 9 | **Limite do tamanho do diff?** | 6 | **Proposto (PR 6):** 20 mil caracteres, mantendo arquivos inteiros. Aguardando revisão do autor. |
-| 10 | **Commits de merge e `--amend`** também disparam o hook: revisar ou pular? | 5 / 10 | — |
+| 10 | **Commits de merge e `--amend`** também disparam o hook: revisar ou pular? | 5 / 10 | **Proposto (PR 10):** pular merges (com aviso); revisar `--amend` normalmente (gera um feedback novo). Aguardando revisão do autor. |
 | 11 | **Sistemas suportados:** só Linux/macOS, ou também Windows (Git Bash)? | 11 | — |
 | 12 | **Cores no terminal?** | 4 | **Proposto (PR 4):** cores ANSI ligadas/desligadas por quem cria o printer; o `Main` liga só em terminal e sem `NO_COLOR` (PR 10). Aguardando revisão do autor. |

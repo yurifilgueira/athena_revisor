@@ -378,6 +378,78 @@ class GitServiceTest {
                 () -> assertFalse(diff.contains("CONTEUDO ORIGINAL"), diff));
     }
 
+    // ---------- raiz do repositório ----------
+
+    @Test
+    @DisplayName("repositoryRoot devolve a raiz quando executado na raiz do repositório")
+    void repositoryRootFromRoot() throws IOException {
+        // Arrange
+        createRepoWithTwoCommits();
+
+        // Act
+        Path root = new GitService(repo).repositoryRoot();
+
+        // Assert
+        assertEquals(repo.toRealPath(), root.toRealPath());
+    }
+
+    @Test
+    @DisplayName("repositoryRoot devolve a raiz quando executado de uma subpasta")
+    void repositoryRootFromSubdirectory() throws IOException {
+        // Arrange
+        createRepoWithTwoCommits();
+        Path subdirectory = Files.createDirectories(repo.resolve("src/main/java"));
+
+        // Act
+        Path root = new GitService(subdirectory).repositoryRoot();
+
+        // Assert
+        assertEquals(repo.toRealPath(), root.toRealPath());
+    }
+
+    @Test
+    @DisplayName("repositoryRoot funciona em repositório ainda sem commits")
+    void repositoryRootWithoutCommits() throws IOException {
+        // Arrange
+        initRepo();
+
+        // Act
+        Path root = new GitService(repo).repositoryRoot();
+
+        // Assert
+        assertEquals(repo.toRealPath(), root.toRealPath());
+    }
+
+    @Test
+    @DisplayName("repositoryRoot lança GitException fora de um repositório git")
+    void repositoryRootThrowsOutsideRepository() {
+        // Arrange
+        Assumptions.assumeFalse(isInsideSomeRepository(repo),
+                "a pasta temporária está dentro de outro repositório git");
+        GitService service = new GitService(repo);
+
+        // Act
+        GitException exception = assertThrows(GitException.class, service::repositoryRoot);
+
+        // Assert
+        assertTrue(exception.getMessage().contains("não é um repositório git"),
+                exception.getMessage());
+    }
+
+    @Test
+    @DisplayName("GitService pode ser usado como CommitSource")
+    void gitServiceIsCommitSource() throws IOException {
+        // Arrange
+        createRepoWithTwoCommits();
+        CommitSource source = new GitService(repo);
+
+        // Act
+        CommitInfo info = source.readHeadCommit();
+
+        // Assert
+        assertEquals("Change second file", info.message());
+    }
+
     // ---------- helpers ----------
 
     private void initRepo() {
