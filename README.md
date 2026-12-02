@@ -113,16 +113,35 @@ O Maven não precisa estar instalado: o projeto usa o Maven Wrapper (`./mvnw`).
 
    ```bash
    cd <seu-repositório>
-   cat > .git/hooks/post-commit <<'EOF'
+   HOOK="$(git rev-parse --git-path hooks)/post-commit"
+   [ -e "$HOOK" ] && echo "Já existe um post-commit em $HOOK: não sobrescreva, veja abaixo."
+   ```
+
+   Se não existir um hook, crie-o:
+
+   ```bash
+   cat > "$HOOK" <<'EOF'
    #!/bin/sh
    T=""; [ -t 2 ] && T="--terminal"
    java -jar /caminho/para/athena-revisor.jar review $T || true
    EOF
-   chmod +x .git/hooks/post-commit
+   chmod +x "$HOOK"
    ```
 
-   O `--terminal` liga a animação e as cores quando o commit é feito num terminal. O
-   `|| true` garante que o commit nunca seja afetado.
+   Se já existir, não o apague: acrescente ao final dele só as duas últimas linhas do
+   script acima (a do `T=` e a do `java`).
+
+   O `git rev-parse --git-path hooks` encontra a pasta certa dos hooks, mesmo com
+   `core.hooksPath` configurado ou dentro de um worktree. O `--terminal` liga a animação e
+   as cores quando o commit é feito num terminal (defina `NO_COLOR` para desligar as
+   cores). O `|| true` garante que o commit nunca seja afetado.
+
+3. Ignore o histórico no repositório revisado. Os feedbacks ficam em `.athena/historico/`,
+   que aparece como pasta não rastreada no `git status`. Se não quiser versioná-los:
+
+   ```bash
+   echo ".athena/" >> .gitignore
+   ```
 
 ## Configuração
 
@@ -152,7 +171,7 @@ Nunca coloque a chave no código nem faça commit do `.env`.
 
 ```bash
 git commit -m "Add input validation"   # com o hook instalado, o feedback aparece em seguida
-java -jar athena-revisor.jar review     # revisa o último commit manualmente
+java -jar /caminho/para/athena-revisor.jar review   # revisa o último commit manualmente
 ```
 
 ## Solução de problemas
@@ -160,10 +179,14 @@ java -jar athena-revisor.jar review     # revisa o último commit manualmente
 | Aviso | O que fazer |
 |-------|-------------|
 | `OPENROUTER_API_KEY não está definida` | exporte a chave no terminal (veja Configuração) |
+| `erro 401` ou `erro 403` (chave recusada) | confira se a `OPENROUTER_API_KEY` está certa e ativa |
+| `erro 402` (sem créditos) | a conta precisa de créditos para usar modelos pagos; use um modelo `:free` ou adicione créditos |
 | `erro 429: limite de uso atingido` | os modelos gratuitos têm cota compartilhada; espere alguns minutos ou troque de modelo com `OPENROUTER_MODEL` |
-| `erro 404` ou modelo não encontrado | modelos gratuitos saem do ar com o tempo; escolha outro em [openrouter.ai/models](https://openrouter.ai/models) |
+| `erro 400` ou `erro 404` (modelo não encontrado) | o nome do modelo está errado ou ele saiu do ar (comum nos gratuitos); escolha outro em [openrouter.ai/models](https://openrouter.ai/models) |
+| `não respondeu em 60 segundos` | o modelo está lento; tente de novo ou troque de modelo |
+| `Não foi possível conectar ao OpenRouter` | verifique a internet; o revisor desiste depois de 10 segundos sem conexão |
 | `java: command not found` no hook | coloque o Java 25 no `PATH` ou use o caminho completo do `java` no script do hook |
-| `nada para revisar neste commit` | o commit só tem binários ou arquivos gerados, então não há código para revisar |
+| `nada para revisar neste commit` | o commit está vazio ou só tem binários e arquivos gerados, então não há código para revisar |
 
 ## Desenvolvimento
 

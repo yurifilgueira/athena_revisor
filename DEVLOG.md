@@ -24,16 +24,22 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
     `install`.
   - Por quê: pedido do autor. O `review` já funciona, e o repositório precisava de uma
     página inicial que explicasse o projeto. Enquanto o `install` não existe, o README
-    mostra como criar o hook à mão, com o mesmo script que o `install` vai gerar. O PR 12
+    mostra como criar o hook à mão, com um script equivalente ao que o `install` deve
+    gerar (sem apagar um `post-commit` existente e respeitando `core.hooksPath`). O PR 12
     continua no roadmap para o teste de ponta a ponta e a revisão final do README.
 - **Exemplo de saída ilustrativo**
   - Alternativas consideradas: copiar um feedback real de `.athena/historico/`.
   - Por quê: o primeiro feedback real (modelo `nvidia/nemotron-3.5-super-vl:free`) veio sem
     acentos nas sugestões, e copiar o texto corrigido seria apresentá-lo como real. O
     exemplo segue o formato exato do `FeedbackPrinter` e é marcado como ilustrativo.
-- **Solução de problemas com os avisos reais**
-  - Por quê: os casos listados (sem chave, 429, modelo fora do ar, `java` fora do PATH)
-    apareceram nos primeiros testes manuais do autor.
+- **Solução de problemas com os avisos reais do programa**
+  - Alternativas consideradas: não ter a tabela e confiar só nas mensagens do programa;
+    listar só os casos vistos nos testes manuais.
+  - Por quê: as mensagens já dizem o que fazer, mas a tabela junta tudo num lugar que o
+    aluno consulta antes de testar. A primeira versão tinha só os casos dos testes manuais
+    (sem chave, 429, modelo fora do ar, `java` fora do PATH). Por sugestão do `pr-checker`,
+    entraram também os outros avisos que o código produz: 400, 401/403, 402, timeout e
+    falha de conexão. Cada linha cita o texto real do aviso.
 
 ### Processo com IA
 - O autor pediu o README citando a disciplina e o objetivo. Antes, pediu também uma
