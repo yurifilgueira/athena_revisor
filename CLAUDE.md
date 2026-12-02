@@ -52,6 +52,7 @@ src/main/java/br/com/athena/revisor/
   feedback/Feedback.java    # record com o resultado
   feedback/FeedbackParser.java
   feedback/FeedbackPrinter.java
+  feedback/FeedbackHistory.java # salva cada feedback em .athena/historico/ (.md e .json)
 src/main/resources/prompts/ # templates de prompt (texto, versionados)
 src/test/java/...           # espelha a estrutura de main
 src/test/resources/fixtures/ # diffs de exemplo
