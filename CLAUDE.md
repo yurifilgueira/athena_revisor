@@ -49,6 +49,8 @@ src/main/java/br/com/athena/revisor/
   prompt/PromptBuilder.java # montagem do prompt
   llm/LlmClient.java        # interface
   llm/OpenRouterClient.java # implementação do OpenRouter
+  llm/OpenRouterConfig.java # record: chave, modelo (padrão num único lugar), endpoint, timeout
+  llm/Llm*Exception.java    # falhas do LLM: sem chave, timeout, rede, HTTP, resposta inválida
   feedback/Feedback.java    # record com o resultado
   feedback/FeedbackParser.java
   feedback/FeedbackPrinter.java
@@ -58,7 +60,7 @@ src/test/java/...           # espelha a estrutura de main
 src/test/resources/fixtures/ # diffs de exemplo
 ```
 
-Cada classe tem uma responsabilidade. Só `OpenRouterClient` conhece o OpenRouter; o resto
+Cada classe tem uma responsabilidade. Só `OpenRouterClient` e `OpenRouterConfig` conhecem o OpenRouter; o resto
 do código depende da interface `LlmClient`.
 
 ## OpenRouter
@@ -233,3 +235,5 @@ fica no `DEVLOG.md`.
 - Arquivos de IDE (`.idea/`) fora do repositório.
 - Executável `git` (via `ProcessBuilder`) em vez de JGit: o aluno já tem o git, e o diff sai
   no formato que ele conhece. Leitura com prazo único de 10 s, para o hook nunca travar.
+- Variáveis de ambiente lidas de um `Map` injetado (o `Main` passa `System.getenv()`), para os
+  testes simularem "sem chave" em qualquer máquina.
