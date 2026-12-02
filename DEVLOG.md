@@ -5,6 +5,63 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
 
 ---
 
+## 2026-12-02 — README do projeto
+
+**PR:** #17 · **Branch:** `docs/readme`
+
+### O que mudou
+- `README.md` novo:
+  - descrição do produto;
+  - a disciplina (Desenvolvimento Assistido por IA) e os dois objetivos: o do produto
+    (feedback educativo para iniciantes) e o da disciplina (o processo com IA registrado
+    no repositório);
+  - como funciona, exemplo de saída, requisitos, instalação, configuração, uso, solução
+    de problemas, desenvolvimento, status e licença.
+
+### Decisões
+- **README agora, antes do `install`**
+  - Alternativas consideradas: esperar o PR 12 do roadmap (`docs/usage-guide`), depois do
+    `install`.
+  - Por quê: pedido do autor. O `review` já funciona, e o repositório precisava de uma
+    página inicial que explicasse o projeto. Enquanto o `install` não existe, o README
+    mostra como criar o hook à mão, com um script equivalente ao que o `install` deve
+    gerar (sem apagar um `post-commit` existente e respeitando `core.hooksPath`). O PR 12
+    continua no roadmap para o teste de ponta a ponta e a revisão final do README.
+- **Exemplo de saída ilustrativo**
+  - Alternativas consideradas: copiar um feedback real de `.athena/historico/`.
+  - Por quê: o primeiro feedback real (modelo `nvidia/nemotron-3.5-super-vl:free`) veio sem
+    acentos nas sugestões, e copiar o texto corrigido seria apresentá-lo como real. O
+    exemplo segue o formato exato do `FeedbackPrinter` e é marcado como ilustrativo.
+- **Solução de problemas com os avisos reais do programa**
+  - Alternativas consideradas: não ter a tabela e confiar só nas mensagens do programa;
+    listar só os casos vistos nos testes manuais.
+  - Por quê: as mensagens já dizem o que fazer, mas a tabela junta tudo num lugar que o
+    aluno consulta antes de testar. A primeira versão tinha só os casos dos testes manuais
+    (sem chave, 429, modelo fora do ar, `java` fora do PATH). Por sugestão do `pr-checker`,
+    entraram também os outros avisos que o código produz: 400, 401/403, 402, timeout e
+    falha de conexão. Cada linha cita o texto real do aviso.
+
+### Processo com IA
+- O autor pediu o README citando a disciplina e o objetivo. Antes, pediu também uma
+  descrição para o "About" do GitHub, sem dois-pontos, ponto e vírgula ou travessão. O
+  Claude reescreveu a primeira versão, que usava esses sinais.
+- Primeiros testes manuais com o OpenRouter real, feitos pelo autor com o roteiro do Claude:
+  - o modelo padrão (`google/gemma-4-31b-it:free`) respondeu com erro 429. O aviso curto
+    apareceu e o commit não foi afetado, como esperado;
+  - com `nvidia/nemotron-3.5-super-vl:free`, a revisão funcionou de ponta a ponta e o
+    histórico foi salvo. O Claude leu o feedback e apontou falhas do modelo: acentos
+    ausentes nas sugestões, termos técnicos sem explicação e uma linha imprecisa.
+- O autor levantou a falta de cache: rodar o `review` de novo no mesmo commit chama o LLM
+  outra vez. O Claude propôs um plano (o histórico como cache, chave hash + modelo, opção
+  `--force`). O autor vai definir o comportamento numa issue antes da implementação.
+
+### Próximos passos
+- Issue do cache de feedback, a ser definida pelo autor.
+- PR 11 (`feat/install-command`), que também atualiza a seção de instalação do README.
+- Comparar modelos com o mesmo commit e rodar o `prompt-evaluator` nos feedbacks reais.
+
+---
+
 ## 2026-12-01 — Comando review de ponta a ponta
 
 **PR:** #16 (reabertura do #11) · **Branch:** `feat/review-command`
