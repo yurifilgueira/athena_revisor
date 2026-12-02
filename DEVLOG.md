@@ -76,8 +76,9 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
   que o marcador de corte (`MIN_MAX_CHARS`) e acrescentou dois testes para esse caso.
 - O `pr-checker` aprovou o PR e apontou que cópias (`diff.renames=copies`) saíam com o
   caminho errado. O `copy to` passou a ser tratado como o `rename to`.
-
-- O #7 foi mergeado por engano na branch empilhada (a base dele), e não na `main`. Como o GitHub não reabre PRs mergeados, os mesmos commits voltaram como #12, com base na `main`, pela branch `feat/diff-filter-main`.
+- O #7 foi mergeado por engano na branch empilhada (a base dele), e não na `main`. Como o
+  GitHub não reabre PRs mergeados, os mesmos commits voltaram como #12, com base na `main`,
+  pela branch `feat/diff-filter-main`.
 
 ### Próximos passos
 - PR 7 (`feat/prompt-builder`): templates de prompt e montagem do prompt.
