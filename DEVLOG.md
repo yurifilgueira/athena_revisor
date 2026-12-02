@@ -82,9 +82,10 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
     linha.
 
 ### Processo com IA
-- Este PR é empilhado sobre `feat/openrouter-client` (PR #10 no GitHub, reaberto como #15). O Claude decidiu
-  **parar aqui** e esperar a revisão do autor antes do PR 11. Este é o primeiro PR que liga
-  todas as peças, chama o LLM de verdade e mexe na regra crítica do hook.
+- Este PR é empilhado sobre `feat/openrouter-client` (PR #10 no GitHub, reaberto como #15).
+  O Claude decidiu **parar aqui** e esperar a revisão do autor antes do PR 11. Este é o
+  primeiro PR que liga todas as peças, chama o LLM de verdade e mexe na regra crítica do
+  hook.
 - Teste manual com o jar (`./mvnw package` e `java -jar target/athena-revisor.jar review`):
   - sem `OPENROUTER_API_KEY`, rodando de uma subpasta: aviso curto, código 0;
   - fora de um repositório: aviso curto, código 0;
@@ -99,8 +100,8 @@ Entradas mais recentes no topo. Formato descrito no `CLAUDE.md`.
   aviso passou a mostrar só mensagens do projeto, com o erro do git em uma linha.
 - Ainda não houve chamada real ao OpenRouter: isso exige a chave do autor. O roteiro para o
   autor testar está na descrição do PR.
-
-- O #11 foi mergeado por engano na branch empilhada (a base dele), e não na `main`. Como o GitHub não reabre PRs mergeados, os mesmos commits voltaram como #16, com base na `main`.
+- O #11 foi mergeado por engano na branch empilhada (a base dele), e não na `main`. Como o
+  GitHub não reabre PRs mergeados, os mesmos commits voltaram como #16, com base na `main`.
 
 ### Próximos passos
 - O autor testar com a chave real e revisar o PR.
