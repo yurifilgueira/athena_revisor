@@ -154,7 +154,7 @@ A configuração é feita **somente** por variáveis de ambiente:
 
 ```bash
 export OPENROUTER_API_KEY=<sua chave>
-export OPENROUTER_MODEL=nvidia/nemotron-3.5-super-vl:free   # opcional
+export OPENROUTER_MODEL=nvidia/nemotron-3.5-super-vl:free   # Recomendado usar este modelo para maior estabilidade
 ```
 
 O hook roda dentro do `git commit` e herda as variáveis do terminal onde o commit foi
